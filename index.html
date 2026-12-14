@@ -3,75 +3,727 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102a43">
+<meta name="theme-color" content="#dff5e8">
 <meta name="description" content="PF and ESIC HRMS compliance workbook and statutory upload preparation.">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>HRMS | PF & ESIC Compliance</title>
 <style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#172b4d;--muted:#64748b;--line:#dce4ee;--blue:#1769aa;--blue2:#eaf3fb;--green:#12805c;--red:#b42318;--amber:#946200;--shadow:0 8px 24px rgba(20,45,75,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Arial,sans-serif}
-header{background:linear-gradient(120deg,#102a43,#174f78);color:#fff;padding:22px max(18px,calc((100% - 1220px)/2));}
+:root{
+  --bg:#ecf9f0;
+  --bg-deep:#dcf4e4;
+  --panel:rgba(255,255,255,.78);
+  --panel-solid:#ffffff;
+  --ink:#173928;
+  --muted:#4c725f;
+  --line:rgba(44,138,88,.18);
+  --green:#218c58;
+  --green-dark:#176941;
+  --green-soft:#dff5e7;
+  --mint:#7fd8a6;
+  --red:#b42318;
+  --amber:#8a5a00;
+  --shadow:0 12px 32px rgba(23,90,55,.08);
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.70),rgba(221,247,231,.44));
+  --glass-border:rgba(255,255,255,.85);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 10% 8%,rgba(148,232,183,.38),transparent 36%),
+    radial-gradient(circle at 90% 18%,rgba(181,242,206,.45),transparent 34%),
+    radial-gradient(circle at 50% 96%,rgba(141,226,178,.28),transparent 42%),
+    linear-gradient(160deg,#f3fcf6 0%,#e4f6ea 52%,#effaf3 100%);
+  color:var(--ink);
+  font:14px/1.55 "Nunito","Quicksand","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* Subtle floating botanical anime backdrop */
+.ambient-sky{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+.mote{
+  position:absolute;
+  border-radius:999px 0 999px 0;
+  background:linear-gradient(135deg,rgba(126,219,167,.38),rgba(255,255,255,.65));
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 4px 12px rgba(33,140,88,.08);
+  animation:floatPetal 9s ease-in-out infinite;
+}
+.mote.m1{width:18px;height:18px;top:12%;left:7%;animation-delay:0s}
+.mote.m2{width:14px;height:14px;top:24%;right:8%;animation-delay:1.8s;animation-duration:10.5s}
+.mote.m3{width:22px;height:22px;top:58%;left:4%;animation-delay:3.2s;animation-duration:11.5s}
+.mote.m4{width:15px;height:15px;top:72%;right:6%;animation-delay:.9s;animation-duration:8.8s}
+.mote.m5{width:12px;height:12px;top:40%;left:52%;border-radius:50%;animation-delay:2.4s;animation-duration:7.5s}
+
+@keyframes floatSlow{
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-10px)}
+}
+@keyframes floatGentle{
+  0%,100%{transform:translateY(0px) rotate(0deg)}
+  50%{transform:translateY(-6px) rotate(1.2deg)}
+}
+@keyframes floatBadge{
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-5px)}
+}
+@keyframes floatPetal{
+  0%,100%{transform:translateY(0px) translateX(0px) rotate(0deg);opacity:.48}
+  50%{transform:translateY(-14px) translateX(6px) rotate(16deg);opacity:.82}
+}
+@keyframes pulseDot{
+  0%,100%{transform:scale(.92);opacity:.65}
+  50%{transform:scale(1.18);opacity:1}
+}
+
+header,main{position:relative;z-index:1}
+
+header{
+  background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(225,247,233,.62));
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(44,138,88,.14);
+  color:var(--ink);
+  padding:16px max(18px,calc((100% - 1140px)/2));
+}
 .headrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}.brandmark{width:48px;height:48px;border-radius:13px;background:#fff;color:#174f78;display:grid;place-items:center;font-weight:900;font-size:14px}
-h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d8e8f5}
-main{max-width:1220px;margin:22px auto;padding:0 16px 44px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:var(--shadow)}
-h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
-.muted,.hint{color:var(--muted)}.hint{font-size:12px;margin:7px 0 0}
-.homegrid,.stats,.grid{display:grid;gap:12px}.homegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.module{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fff;cursor:pointer;text-align:left;transition:.15s}
-.module:hover{border-color:var(--blue);transform:translateY(-1px)}.module{color:#172b4d}.module strong{color:#172b4d}.module .muted{color:#415a77}.module .symbol{font-size:27px}.module strong{display:block;font-size:18px;margin:7px 0 2px}
-.module.pf{background:linear-gradient(145deg,#f3f8ff,#fff)}.module.esi{background:linear-gradient(145deg,#f0fbf6,#fff)}
-.stat{border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:20px}
-label{display:block;font-size:12px;font-weight:700;color:#52647a;margin-bottom:4px}
-input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172b4d;font:inherit;min-height:38px}
-input:focus,select:focus{outline:2px solid #bfdbfe;border-color:#4d91ca}
-.field{min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
-button.secondary{background:#eef4fa;color:#185b91;border:1px solid #d3e1ee}
-button.success{background:#12805c}button.danger{background:#fff0ef;color:#a52820;border:1px solid #f2c6c2}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(135deg,#2bb270,#1a7a4b);
+  color:#fff;display:grid;place-items:center;
+  font-weight:900;font-size:13px;letter-spacing:.04em;
+  box-shadow:0 8px 18px rgba(33,140,88,.22);
+  animation:floatBadge 4.8s ease-in-out infinite;
+}
+h1{font-size:20px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+header p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  border-radius:999px;padding:6px 13px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(44,138,88,.18);
+  color:var(--green-dark);font-size:12px;font-weight:700;
+  box-shadow:0 4px 14px rgba(23,90,55,.05);
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#22b56b;
+  animation:pulseDot 2.8s ease-in-out infinite;
+}
+
+main{max-width:1140px;margin:24px auto;padding:0 16px 36px}
+.card{
+  background:var(--panel);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);
+  border-radius:20px;padding:20px;margin-bottom:16px;
+}
+h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em;color:var(--ink)}
+h3{font-size:14px;margin:0 0 8px;color:var(--ink)}
+.muted,.hint{color:var(--muted)}.hint{font-size:12px;margin:8px 0 0}
+
+/* Front page hero */
+.hero-card{
+  padding:26px 28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.84) 0%,rgba(226,249,235,.68) 100%);
+  position:relative;overflow:hidden;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+  gap:24px;
+  align-items:center;
+}
+.hero-grid>*,.lawgrid>*,.homegrid>*,.grid>*,.stats>*{min-width:0}
+.anime-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:var(--green-soft);
+  border:1px solid rgba(33,140,88,.22);
+  color:var(--green-dark);font-size:11px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.hero-title{
+  font-size:28px;line-height:1.22;margin:12px 0 8px;
+  color:var(--ink);font-weight:800;letter-spacing:-.02em;
+  overflow-wrap:break-word;
+}
+.hero-sub{
+  margin:0;color:var(--muted);font-size:14.5px;max-width:520px;
+  overflow-wrap:break-word;
+}
+.sensei-box{
+  margin-top:16px;
+  padding:13px 15px;border-radius:18px;
+  background:rgba(255,255,255,.78);
+  border:1.5px solid rgba(33,140,88,.20);
+  box-shadow:0 8px 22px rgba(23,90,55,.07);
+  max-width:100%;text-align:left;
+}
+.sensei-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:9px;flex-wrap:wrap;
+}
+.sensei-speaker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--green-dark);
+}
+.sensei-next{
+  padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
+  background:var(--green-soft);color:var(--green-dark);
+  border:1px solid rgba(33,140,88,.24);
+  cursor:pointer;line-height:1.3;
+}
+.sensei-next:hover:not(:disabled){
+  background:#ccefd9;transform:translateY(-1px);box-shadow:0 4px 10px rgba(33,140,88,.14);
+}
+.sensei-feed{display:flex;flex-direction:column;gap:8px}
+@keyframes msgPop{
+  0%{opacity:0;transform:translateY(8px) scale(.985)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.sensei-msg{
+  padding:9px 12px;border-radius:13px;
+  background:#ffffff;
+  border:1px solid rgba(33,140,88,.16);
+  color:#173b29;font-size:13px;font-weight:600;line-height:1.5;
+  box-shadow:0 3px 10px rgba(23,90,55,.04);
+  animation:msgPop .42s cubic-bezier(.22,1,.36,1) both;
+}
+.sensei-msg:nth-child(1){animation-delay:.05s}
+.sensei-msg:nth-child(2){animation-delay:.35s;background:#f5fcf7}
+.sensei-msg:nth-child(3){
+  animation-delay:.65s;
+  background:rgba(227,248,235,.72);
+  border-style:dashed;border-color:rgba(33,140,88,.32);
+  color:#14442c;font-style:italic;
+}
+/* Anime Guide Notes Grid */
+.guidegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.guidegrid>*{min-width:0}
+.guidebox{
+  background:rgba(246,253,248,.88);
+  border:1px solid rgba(44,138,88,.18);
+  border-radius:16px;padding:15px 16px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+}
+.guidehead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.guidehead b{font-size:14.5px;color:var(--ink)}
+.guidebody{margin:0;font-size:13px;line-height:1.58;color:#1e4733}
+.guidebody strong{color:#123824}
+.guidegap{
+  padding:8px 11px;border-radius:11px;
+  background:rgba(255,255,255,.85);
+  border:1px dashed rgba(33,140,88,.28);
+  font-size:12.5px;line-height:1.48;color:#1a4d34;font-weight:600;
+}
+.hero-art{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  min-height:210px;
+}
+.anime-float{
+  animation:floatSlow 5.4s ease-in-out infinite;
+  filter:drop-shadow(0 16px 26px rgba(25,112,68,.13));
+}
+.anime-svg{width:236px;height:auto;display:block}
+.float-chip{
+  position:absolute;
+  padding:5px 11px;border-radius:999px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 20px rgba(24,92,56,.10);
+  font-size:11px;font-weight:800;color:var(--green-dark);
+  white-space:nowrap;
+}
+.float-chip.c1{top:10px;left:4px;animation:floatGentle 4.6s ease-in-out infinite}
+.float-chip.c2{bottom:12px;right:4px;animation:floatGentle 5.1s ease-in-out infinite;animation-delay:.9s}
+
+/* Module cards */
+.homegrid,.stats,.grid{display:grid;gap:14px}
+.homegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+.module{
+  border:1px solid rgba(44,138,88,.2);
+  border-radius:18px;
+  padding:20px 22px;
+  background:rgba(255,255,255,.82);
+  cursor:pointer;
+  text-align:left;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .24s ease;
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  box-shadow:0 8px 24px rgba(24,92,56,.06);
+}
+.module:hover{
+  border-color:var(--green);
+  transform:translateY(-4px);
+  box-shadow:0 16px 34px rgba(24,92,56,.13);
+}
+.module-main{display:flex;align-items:center;gap:15px}
+.module .symbol-wrap{
+  width:52px;height:52px;border-radius:16px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#e2f7ea,#ffffff);
+  border:1px solid rgba(44,138,88,.2);
+  box-shadow:0 6px 14px rgba(33,140,88,.10);
+  animation:floatBadge 4.4s ease-in-out infinite;
+}
+.module.esi .symbol-wrap{animation-delay:.7s}
+.module strong{display:block;font-size:17px;margin:0 0 2px;color:var(--ink)}
+.module .muted{color:var(--muted);font-size:12.5px;font-weight:600}
+.module-arrow{
+  width:34px;height:34px;border-radius:999px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:var(--green-soft);color:var(--green-dark);
+  font-weight:800;font-size:14px;transition:transform .2s ease,background .2s ease;
+}
+.module:hover .module-arrow{background:var(--green);color:#fff;transform:translateX(3px)}
+.module.pf{background:linear-gradient(145deg,rgba(241,252,245,.92),rgba(255,255,255,.86))}
+.module.esi{background:linear-gradient(145deg,rgba(232,250,240,.92),rgba(255,255,255,.86))}
+
+/* Indian Labour Law Links (DISH & Acts) */
+.law-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lawgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lawcol{
+  background:rgba(246,253,248,.78);
+  border:1px solid rgba(44,138,88,.15);
+  border-radius:16px;padding:15px;
+}
+.lawcol-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;font-size:13px;font-weight:800;color:var(--green-dark);
+}
+.lawtag{
+  font-size:10.5px;padding:3px 9px;border-radius:999px;
+  background:var(--green-soft);color:var(--green-dark);font-weight:800;
+}
+.lawlist{display:flex;flex-direction:column;gap:8px}
+.lawlink{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.84);
+  border:1px solid rgba(44,138,88,.14);
+  text-decoration:none;color:var(--ink);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.lawlink:hover{
+  transform:translateY(-2px);
+  border-color:var(--green);
+  box-shadow:0 8px 18px rgba(33,140,88,.10);
+}
+.lawlink b{display:block;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.lawlink span{display:block;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.lawlink>div{min-width:0}
+.law-go{
+  flex:0 0 auto;font-size:12px;font-weight:800;
+  color:var(--green);background:var(--green-soft);
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+}
+
+/* Workspace & shared controls */
+.stat{border:1px solid var(--line);background:rgba(246,253,248,.85);border-radius:13px;padding:12px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat b{font-size:20px;color:var(--ink)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+input,select{
+  width:100%;padding:9px 10px;border:1px solid rgba(44,138,88,.24);
+  border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-height:38px
+}
+input:focus,select:focus{outline:2px solid rgba(127,216,166,.55);border-color:var(--green)}
+.field{min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{
+  border:0;border-radius:11px;padding:10px 15px;
+  background:linear-gradient(135deg,#259b61,#1a7c4b);
+  color:#fff;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(33,140,88,.22)}
+button.secondary{background:#eaf8ef;color:var(--green-dark);border:1px solid rgba(44,138,88,.24)}
+button.secondary:hover:not(:disabled){box-shadow:0 4px 12px rgba(33,140,88,.12)}
+button.success{background:linear-gradient(135deg,#198754,#11663f)}
+button.danger{background:#fff0ef;color:#a52820;border:1px solid #f2c6c2}
 button:disabled{opacity:.45;cursor:not-allowed}
-.notice{border-radius:9px;padding:11px 13px;margin:10px 0;font-size:13px}.info{background:#edf5fc;color:#174f78}.warn{background:#fff7e5;color:#795500}.error{background:#fff0ef;color:#9d2118}.ok{background:#eaf8f1;color:#126346}
-.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px;max-height:440px}
-table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}th{position:sticky;top:0;background:#edf3f8;z-index:1}td.num{text-align:right;font-variant-numeric:tabular-nums}
-.small{font-size:11px}.quote{font-size:16px;font-weight:600;color:#254d70;text-align:center;padding:14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{border-radius:999px;padding:6px 10px;background:#edf3f8;color:#52647a;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){header{padding:17px}.homegrid{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.card{padding:14px}.stats{grid-template-columns:1fr 1fr}.module{padding:16px}}
+
+.notice{border-radius:11px;padding:11px 13px;margin:10px 0;font-size:13px}
+.info{background:#eaf7ef;color:#1b5e3d;border:1px solid rgba(44,138,88,.16)}
+.warn{background:#fff8e6;color:#795500;border:1px solid #f2dfb3}
+.error{background:#fff0ef;color:#9d2118;border:1px solid #f2c6c2}
+.ok{background:#e3f9ec;color:#126346;border:1px solid #b5e8cb}
+
+.hidden{display:none!important}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px;max-height:440px;background:#fff}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{position:sticky;top:0;background:#e6f6ec;color:var(--green-dark);z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:11.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{border-radius:999px;padding:6px 11px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:700}
+.portal-card{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(255,255,255,.90),rgba(227,249,236,.74));
+  border:1.5px solid rgba(33,140,88,.22);
+}
+.portal-info{display:flex;align-items:center;gap:13px;min-width:0;flex:1 1 280px}
+.portal-badge{
+  width:46px;height:46px;border-radius:14px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:var(--green-soft);border:1px solid rgba(33,140,88,.22);
+  color:var(--green-dark);font-weight:900;font-size:13px;
+}
+.portal-info h3{margin:0 0 2px;font-size:15px;color:var(--ink)}
+.portal-info p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.portal-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+a.portal-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 16px;border-radius:11px;text-decoration:none;
+  background:linear-gradient(135deg,#259b61,#1a7c4b);
+  color:#fff;font-weight:700;font-size:13px;
+  box-shadow:0 6px 16px rgba(33,140,88,.20);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+a.portal-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(33,140,88,.26)}
+a.portal-btn.ghost{
+  background:#eaf8ef;color:var(--green-dark);
+  border:1px solid rgba(44,138,88,.24);box-shadow:none;
+}
+a.portal-btn.ghost:hover{background:#dcf3e5;box-shadow:0 4px 12px rgba(33,140,88,.12)}
+
+/* Glassy Footer */
+.glass-footer-wrap{margin-top:24px;text-align:center;padding:8px 0 14px}
+.glass-footer{
+  display:inline-flex;flex-direction:column;align-items:center;gap:10px;
+  padding:18px 30px;border-radius:22px;max-width:680px;
+  background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(238,251,243,.86));
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1.5px solid rgba(33,140,88,.24);
+  box-shadow:0 12px 30px rgba(23,90,55,.11),inset 0 1px 0 rgba(255,255,255,.98);
+}
+.glass-credit{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(223,245,231,.72);
+  border:1px solid rgba(33,140,88,.22);
+  font-size:15.5px;font-weight:800;letter-spacing:.02em;
+  color:#103b25;
+}
+.glass-credit .spark{color:#1f995c;font-size:14px;display:inline-block;animation:pulseDot 2.8s ease-in-out infinite}
+.glass-note{
+  margin:0;padding-top:8px;
+  border-top:1px solid rgba(33,140,88,.14);
+  font-size:13px;font-weight:600;line-height:1.65;
+  color:#1c4732;max-width:590px;
+}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);text-align:center}
+  .hero-sub{margin:0 auto}
+  .guidegrid{grid-template-columns:minmax(0,1fr)}
+  .lawgrid{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  header{padding:14px 16px}
+  .hero-card{padding:20px 16px}
+  .hero-title{font-size:21px}
+  .homegrid{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:1fr 1fr}
+  .card{padding:15px}
+  .stats{grid-template-columns:1fr 1fr}
+  .module{padding:15px}
+  .anime-svg{width:205px}
+  .float-chip.c1{top:6px;left:0}
+  .float-chip.c2{bottom:6px;right:0}
+  .glass-footer{width:100%;padding:15px 16px}
+}
+a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  .mote,.brandmark,.status-dot,.anime-float,.float-chip,.module .symbol-wrap,.glass-credit .spark,.sensei-msg{animation:none}
+}
 </style>
 </head>
 <body>
+<div class="ambient-sky" aria-hidden="true">
+  <span class="mote m1"></span>
+  <span class="mote m2"></span>
+  <span class="mote m3"></span>
+  <span class="mote m4"></span>
+  <span class="mote m5"></span>
+</div>
 <header><div class="headrow">
-  <div class="brand"><div class="brandmark">HRMS</div><div><h1>PF & ESIC Compliance</h1><p>Payroll data preparation · validation · statutory upload files</p></div></div>
-  <div class="pill" style="background:#ffffff20;color:#fff">Single-file browser application</div>
+  <div class="brand"><div class="brandmark">HRMS</div><div><h1>PF & ESIC Compliance</h1><p>Payroll preparation · Statutory validation · Upload files</p></div></div>
+  <div class="status-pill"><span class="status-dot"></span>Minimal Mint Edition</div>
 </div></header>
 <main>
 <section id="home">
-  <div class="card">
-    <div class="toolbar"><div><h2>HR Compliance Dashboard</h2><div class="muted">Select the statutory module you want to process.</div></div><span class="pill">PF · ESIC · ECR</span></div>
-    <div class="homegrid" style="margin-top:16px">
-      <button class="module pf" onclick="showModule('pf')"><span class="symbol">🛡️</span><strong>PF Management</strong><span class="muted">EPF · EPS · EDLI · ECR TXT</span></button>
-      <button class="module esi" onclick="showModule('esi')"><span class="symbol">➕</span><strong>ESIC Management</strong><span class="muted">IP contribution · Monthly Excel upload</span></button>
+  <div class="card hero-card">
+    <div class="hero-grid">
+      <div>
+        <span class="anime-tag">✦ HRMS Statutory Dashboard</span>
+        <h2 class="hero-title">Light, Clear &amp; Peaceful PF and ESIC Compliance</h2>
+        <p class="hero-sub">Select a statutory module below to prepare monthly payroll workbooks, validate employee details, and export portal-ready files.</p>
+        <div class="sensei-box">
+          <div class="sensei-top">
+            <span class="sensei-speaker">✦ Compliance Sensei Says</span>
+            <button type="button" class="sensei-next" onclick="nextSenseiSet()">Next tip ↻</button>
+          </div>
+          <div id="senseiFeed" class="sensei-feed" aria-live="polite">
+            <div class="sensei-msg">“PF &amp; ESIC protect workers' savings, health, and dignity—while keeping your company audit-ready!”</div>
+            <div class="sensei-msg">“PF began in 1952 and ESIC in 1948—now updated under 2026 rules with ₹25,000 PF and ₹21,000 ESIC ceilings.”</div>
+            <div class="sensei-msg">✦ “Between you and me… my creator was <b>Jack Rana</b>, so I check every rupee twice before chai!”</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="float-chip c1">✦ EPFO · 11-Field ECR</span>
+        <div class="anime-float">
+          <svg class="anime-svg" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalistic male anime style HR compliance mentor">
+            <defs>
+              <linearGradient id="haloGrad" x1="48" y1="30" x2="212" y2="194" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#d2f5e0"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.88"/>
+              </linearGradient>
+              <linearGradient id="hairGrad" x1="90" y1="45" x2="170" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#68ca96"/>
+                <stop offset="100%" stop-color="#2e8b5c"/>
+              </linearGradient>
+              <linearGradient id="vestGrad" x1="88" y1="144" x2="172" y2="192" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#76d3a0"/>
+                <stop offset="100%" stop-color="#40a772"/>
+              </linearGradient>
+            </defs>
+            <!-- Pastel Anime Halo -->
+            <circle cx="130" cy="112" r="82" fill="url(#haloGrad)" stroke="#b4e8c9" stroke-width="2"/>
+            <circle cx="130" cy="112" r="68" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 6"/>
+
+            <!-- Floating Sparkles -->
+            <path d="M42 74 L44.8 81.2 L52 84 L44.8 86.8 L42 94 L39.2 86.8 L32 84 L39.2 81.2 Z" fill="#6fd19c"/>
+            <path d="M218 68 L220.2 73.8 L226 76 L220.2 78.2 L218 84 L215.8 78.2 L210 76 L215.8 73.8 Z" fill="#52be85"/>
+            <path d="M212 152 L213.8 156.8 L218.5 158.5 L213.8 160.2 L212 165 L210.2 160.2 L205.5 158.5 L210.2 156.8 Z" fill="#8be0b1"/>
+            <circle cx="52" cy="154" r="4" fill="#9de8bf"/>
+
+            <!-- Male Anime Back Hair & Side Tufts -->
+            <path d="M88 106 C85 80 95 57 116 49 L124 42 L131 49 L146 42 L149 52 C167 60 175 82 172 106 L163 114 L97 114 Z" fill="url(#hairGrad)" stroke="#1b4e36" stroke-width="2.3" stroke-linejoin="round"/>
+
+            <!-- Male Shoulders, Mint Vest & White Collared Shirt -->
+            <path d="M87 180 C90 154 107 144 130 144 C153 144 170 154 173 180 C160 188 145 191 130 191 C115 191 100 188 87 180 Z" fill="url(#vestGrad)" stroke="#1b4e36" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M114 145 L130 174 L146 145 Z" fill="#ffffff" stroke="#1b4e36" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Emerald Necktie -->
+            <path d="M126 148 L134 148 L132 155 L134 170 L130 174 L126 170 L128 155 Z" fill="#1d7b4d" stroke="#1b4e36" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- Shirt Collar -->
+            <path d="M117 143 L127 151 L130 145 L133 151 L143 143" fill="#ffffff" stroke="#1b4e36" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Neck -->
+            <rect x="122" y="132" width="16" height="14" rx="5" fill="#fff1e6" stroke="#1b4e36" stroke-width="2.2"/>
+
+            <!-- Ears -->
+            <circle cx="95" cy="108" r="5.5" fill="#fff1e6" stroke="#1b4e36" stroke-width="2.2"/>
+            <circle cx="165" cy="108" r="5.5" fill="#fff1e6" stroke="#1b4e36" stroke-width="2.2"/>
+
+            <!-- Male Anime Face & Jawline -->
+            <path d="M98 100 C98 78 112 69 130 69 C148 69 162 78 162 100 C162 117 151 132 136 138 Q130 141 124 138 C109 132 98 117 98 100 Z" fill="#fff4eb" stroke="#1b4e36" stroke-width="2.3" stroke-linejoin="round"/>
+
+            <!-- Confident Male Anime Brows -->
+            <path d="M107 95 L122 97.5" stroke="#1b4e36" stroke-width="2" stroke-linecap="round"/>
+            <path d="M153 95 L138 97.5" stroke="#1b4e36" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Sleek Male Anime Eyes -->
+            <ellipse cx="115.5" cy="107.5" rx="5.4" ry="5.1" fill="#ffffff"/>
+            <ellipse cx="115.5" cy="108" rx="4.5" ry="4.5" fill="#1a6f45"/>
+            <ellipse cx="115.5" cy="110" rx="3.2" ry="1.8" fill="#7be0a9" opacity=".6"/>
+            <circle cx="113.8" cy="106" r="1.8" fill="#ffffff"/>
+            <circle cx="117.3" cy="109.8" r="0.9" fill="#ffffff"/>
+            <path d="M108.5 104 Q115.5 99.5 122.5 104.5" stroke="#1b4e36" stroke-width="2.6" stroke-linecap="round"/>
+
+            <ellipse cx="144.5" cy="107.5" rx="5.4" ry="5.1" fill="#ffffff"/>
+            <ellipse cx="144.5" cy="108" rx="4.5" ry="4.5" fill="#1a6f45"/>
+            <ellipse cx="144.5" cy="110" rx="3.2" ry="1.8" fill="#7be0a9" opacity=".6"/>
+            <circle cx="142.8" cy="106" r="1.8" fill="#ffffff"/>
+            <circle cx="146.3" cy="109.8" r="0.9" fill="#ffffff"/>
+            <path d="M137.5 104.5 Q144.5 99.5 151.5 104" stroke="#1b4e36" stroke-width="2.6" stroke-linecap="round"/>
+
+            <!-- Subtle Blush & Confident Grin -->
+            <ellipse cx="107" cy="116.5" rx="4.8" ry="2" fill="#f7b4b4" opacity=".38"/>
+            <ellipse cx="153" cy="116.5" rx="4.8" ry="2" fill="#f7b4b4" opacity=".38"/>
+            <path d="M124.5 123 Q130 128 136.5 122" stroke="#1b4e36" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Spiky Swept Anime Male Front Bangs -->
+            <path d="M93 99 C93 71 108 55 129 53 L135 45 L139 54 C157 56 167 72 167 99 L160 90 L155 102 L149 81 L141 96 L133 77 L125 97 L117 80 L108 95 L101 86 Z" fill="url(#hairGrad)" stroke="#1b4e36" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M104 70 Q124 61 146 67" stroke="#bdf3d4" stroke-width="2.3" stroke-linecap="round"/>
+
+            <!-- Friendly Mentor Hand & Floating Compliance Tablet -->
+            <path d="M84 178 C83 166 85 158 90 153 L98 158 C95 166 95 174 96 181 Z" fill="url(#vestGrad)" stroke="#1b4e36" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M84 152 C82 145 87 139 92 141 C96 143 96 150 94 154 C91 157 86 157 84 152 Z" fill="#fff1e6" stroke="#1b4e36" stroke-width="2"/>
+            <rect x="108" y="157" width="54" height="31" rx="8" fill="#ffffff" fill-opacity="0.95" stroke="#218c58" stroke-width="2"/>
+            <circle cx="120" cy="172.5" r="5.5" fill="#dff5e7" stroke="#218c58" stroke-width="1.6"/>
+            <path d="M117.6 172.5 L119.5 174.4 L123 170.5" stroke="#1b4e36" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="131" y1="168.5" x2="152" y2="168.5" stroke="#7fd8a6" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="131" y1="176.5" x2="147" y2="176.5" stroke="#b9ebd0" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="163" cy="172.5" r="5.2" fill="#fff1e6" stroke="#1b4e36" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="float-chip c2">✦ ESIC · 6-Column Sheet</span>
+      </div>
     </div>
-    <div class="quote">“Good compliance is not just a process; it is a commitment to people.”</div>
-  </div>
-  <div class="card">
-    <h2>PF and ESIC – quick reference</h2>
-    <div class="grid">
-      <div><h3>Provident Fund</h3><p class="muted">A statutory social-security savings arrangement. Employer and employee contributions are reported through the EPFO ECR process.</p></div>
-      <div><h3>ESI</h3><p class="muted">A social-insurance scheme providing eligible insured persons and their families with medical and other statutory benefits.</p></div>
-      <div><h3>Monthly processing</h3><p class="muted">Prepare employee-wise wage data, validate identifiers and contribution details, then upload the prescribed file to the government portal.</p></div>
-      <div><h3>Important limitation</h3><p class="muted">This tool prepares calculation reports and upload files. The official challan and payment confirmation must be generated on the EPFO/ESIC portals.</p></div>
+
+    <div class="homegrid" style="margin-top:20px">
+      <button class="module pf" onclick="showModule('pf')">
+        <span class="module-main">
+          <span class="symbol-wrap" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L4.5 6.2V11.5C4.5 16.3 7.7 20.6 12 21.8C16.3 20.6 19.5 16.3 19.5 11.5V6.2L12 3Z" fill="#cdeedd" stroke="#1b6b43" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9 12.2L11.2 14.3L15.4 9.8" stroke="#1b6b43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>
+            <strong>PF Management</strong>
+            <span class="muted">EPF · EPS · EDLI · ECR TXT</span>
+          </span>
+        </span>
+        <span class="module-arrow">→</span>
+      </button>
+      <button class="module esi" onclick="showModule('esi')">
+        <span class="module-main">
+          <span class="symbol-wrap" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="5" fill="#cdeedd" stroke="#1b6b43" stroke-width="1.8"/>
+              <path d="M12 8.2V15.8M8.2 12H15.8" stroke="#1b6b43" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>
+            <strong>ESIC Management</strong>
+            <span class="muted">IP Contribution · Monthly Excel Upload</span>
+          </span>
+        </span>
+        <span class="module-arrow">→</span>
+      </button>
     </div>
   </div>
+
   <div class="card">
-    <h2>Statutory reference settings</h2>
-    <div class="notice warn">Rates and wage ceilings are editable settings, not a substitute for checking the latest notification, establishment coverage, exemptions and employee-specific membership status before filing.</div>
-    <p class="muted small">Reference portals: <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener">EPFO</a> · <a href="https://www.esic.gov.in/" target="_blank" rel="noopener">ESIC</a> · <a href="https://labour.gov.in/" target="_blank" rel="noopener">Ministry of Labour</a></p>
+    <div class="law-head">
+      <div>
+        <h2 style="margin-bottom:2px">Sensei's Quick Statutory Guide</h2>
+        <div class="muted small">Why PF &amp; ESIC exist, when they started, and key 2026 updates—explained briefly</div>
+      </div>
+      <span class="pill">PF 1952 · ESIC 1948 · 2026 Updates</span>
+    </div>
+    <div class="guidegrid">
+      <div class="guidebox">
+        <div>
+          <div class="guidehead"><b>Provident Fund (PF)</b><span class="lawtag">Est. 1952</span></div>
+          <p class="guidebody" style="margin-top:8px"><strong>Why needed:</strong> Builds mandatory retirement savings, EPS pension, and EDLI family cover.<br><strong>Origin &amp; 2026 Update:</strong> Introduced under the <strong>EPF Act, 1952</strong>; updated under the <strong>Code on Social Security</strong> (2026 Schemes), <strong>₹25,000</strong> wage ceiling, &amp; <strong>EPFO VISHWAS 2026</strong>.</p>
+        </div>
+        <div class="guidegap">✦ “Future-you needs PF! Even my creator <b>Jack Rana</b> never skips retirement math.”</div>
+      </div>
+
+      <div class="guidebox">
+        <div>
+          <div class="guidehead"><b>ESIC Insurance</b><span class="lawtag">Act 1948 · 1952</span></div>
+          <p class="guidebody" style="margin-top:8px"><strong>Why needed:</strong> Provides cashless medical care plus sickness, maternity &amp; injury benefits.<br><strong>Origin &amp; 2026 Update:</strong> Passed in <strong>1948</strong> (launched <strong>Feb 24, 1952</strong>); updated via <strong>ESI Regulations, 2026</strong>, <strong>₹21,000</strong> ceiling (0.75% EE / 3.25% ER), &amp; <strong>Amnesty 2026</strong>.</p>
+        </div>
+        <div class="guidegap">✦ “Healthy workers = happy workplace! My creator <b>Jack Rana</b> says protect the team first!”</div>
+      </div>
+
+      <div class="guidebox">
+        <div>
+          <div class="guidehead"><b>Why Statutory Matters</b><span class="lawtag">Compliance</span></div>
+          <p class="guidebody" style="margin-top:8px"><strong>Importance:</strong> Timely monthly filing builds employee trust, safeguards families, avoids heavy legal penalties, and keeps your establishment audit-ready before official EPFO &amp; ESIC challan generation.</p>
+        </div>
+        <div class="guidegap">✦ “Caught a UAN or IP typo? Don't thank me—my creator was <b>Jack Rana</b>!”</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="law-head">
+      <div>
+        <h2 style="margin-bottom:2px">Indian Labour Law Links</h2>
+        <div class="muted small">Official statutory portals organized by Central Labour Acts &amp; DISH (Industrial Safety &amp; Health)</div>
+      </div>
+      <span class="pill">DISH · Labour Acts · Codes</span>
+    </div>
+    <div class="lawgrid">
+      <div class="lawcol">
+        <div class="lawcol-title"><span>Central Labour Acts &amp; Codes</span><span class="lawtag">Acts</span></div>
+        <div class="lawlist">
+          <a class="lawlink" href="https://www.epfindia.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>EPF &amp; MP Act, 1952</b><span>Employees' Provident Fund Organisation (EPFO)</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://www.esic.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>ESI Act, 1948</b><span>Employees' State Insurance Corporation (ESIC)</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://www.labour.gov.in/labour-codes" target="_blank" rel="noopener noreferrer">
+            <div><b>The Four Labour Codes</b><span>Wages · Social Security · IR · OSHWC (MoLE)</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://www.labour.gov.in/documents/acts-and-policies" target="_blank" rel="noopener noreferrer">
+            <div><b>Central Labour Acts &amp; Policies</b><span>Ministry of Labour &amp; Employment Library</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://www.indiacode.nic.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>India Code — Bare Acts</b><span>Minimum Wages · Bonus · Gratuity · Maternity</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://shramsuvidha.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>Shram Suvidha Portal</b><span>Unified LIN &amp; Statutory Return Compliance</span></div>
+            <span class="law-go">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lawcol">
+        <div class="lawcol-title"><span>Directorate of Industrial Safety &amp; Health</span><span class="lawtag">DISH</span></div>
+        <div class="lawlist">
+          <a class="lawlink" href="https://dgfasli.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>DGFASLI (National Apex)</b><span>Factories Act &amp; Occupational Safety Standards</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://mahadish.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>DISH Maharashtra (MahaDISH)</b><span>Factory Plans, Licensing &amp; Safety Compliance</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://dish.gujarat.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>DISH Gujarat</b><span>Directorate of Industrial Safety &amp; Health</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://dish.tn.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>DISH Tamil Nadu</b><span>Factory Registration &amp; Safety Portal</span></div>
+            <span class="law-go">↗</span>
+          </a>
+          <a class="lawlink" href="https://www.labour.gov.in/" target="_blank" rel="noopener noreferrer">
+            <div><b>Ministry of Labour &amp; Employment</b><span>Central Notifications, Rules &amp; OSH Updates</span></div>
+            <span class="law-go">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Rates and wage ceilings are editable in each module. Always confirm latest notifications and generate official challans directly on government portals.</p>
   </div>
 </section>
 
@@ -79,6 +731,32 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
   <div class="toolbar" style="margin-bottom:12px">
     <div><h2 id="moduleTitle">PF Management</h2><div class="muted" id="moduleSub">Upload employee data, review calculations and download the required file.</div></div>
     <div class="actions" style="margin:0"><button class="secondary" onclick="goHome()">← Home</button></div>
+  </div>
+  <div id="pfPortalCard" class="card portal-card">
+    <div class="portal-info">
+      <div class="portal-badge" aria-hidden="true">PF</div>
+      <div>
+        <h3>PF Employer Login Portal (EPFO)</h3>
+        <p>Log in with your establishment credentials to upload ECR TXT files, manage UAN/KYC, and generate PF challans.</p>
+      </div>
+    </div>
+    <div class="portal-actions">
+      <a class="portal-btn" href="https://unifiedportal-emp.epfindia.gov.in/epfo/" target="_blank" rel="noopener noreferrer">PF Employer Login ↗</a>
+      <a class="portal-btn ghost" href="https://www.epfindia.gov.in/" target="_blank" rel="noopener noreferrer">EPFO Website ↗</a>
+    </div>
+  </div>
+  <div id="esicPortalCard" class="card portal-card hidden">
+    <div class="portal-info">
+      <div class="portal-badge" aria-hidden="true">ESI</div>
+      <div>
+        <h3>ESIC Employer Portal</h3>
+        <p>Log in with your Employer Code / LIN to upload your monthly 6-column ESIC Excel sheet and pay e-Challans.</p>
+      </div>
+    </div>
+    <div class="portal-actions">
+      <a class="portal-btn" href="https://portal.esic.gov.in/EmployerPortal/ESICInsurancePortal/PortalLogin.aspx" target="_blank" rel="noopener noreferrer">ESIC Employer Login ↗</a>
+      <a class="portal-btn ghost" href="https://www.esic.gov.in/" target="_blank" rel="noopener noreferrer">ESIC Website ↗</a>
+    </div>
   </div>
   <div class="card">
     <h2>1. Wage period and calculation settings</h2>
@@ -128,7 +806,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
     <p class="hint">The PF ECR output has exactly 11 fields separated by #~#. The ESIC upload output follows the six columns in your uploaded MC_Template11.xlsx. The portal performs final validations and challan generation.</p>
   </div>
 </section>
-<footer>Local browser processing. Do not use a shared/public computer for employee payroll data. Keep secure backups and verify all outputs before statutory filing.</footer>
+<footer class="glass-footer-wrap">
+  <div class="glass-footer">
+    <div class="glass-credit">
+      <span class="spark" aria-hidden="true">✦</span>
+      <span>Create by JackRana HR</span>
+      <span class="spark" aria-hidden="true">✦</span>
+    </div>
+    <p class="glass-note">Local browser processing only — avoid shared or public computers for payroll data.<br>Keep secure backups and verify all outputs before statutory filing.</p>
+  </div>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -138,8 +825,60 @@ const INPUT_HEADERS=['Helper ID','ESIC IP Number','UAN','Employee Name','DOJ (DD
 const ESIC_HEADERS=['IP Number \\n(10 Digits)','IP Name\\n( Only alphabets and space )','No of Days for which wages paid/payable during the month','Total Monthly Wages',' Reason Code for Zero workings days(numeric only; provide 0 for all other reasons- Click on the link for reference)',' Last Working Day\\n( Format DD/MM/YYYY  or DD-MM-YYYY)'];
 const REASONS={0:'Without Reason',1:'On Leave',2:'Left Service',3:'Retired',4:'Out of Coverage',5:'Expired',6:'Non Implemented area',7:'Compliance by Immediate Employer',8:'Suspension of work',9:'Strike/Lockout',10:'Retrenchment',11:'No Work',12:'Doesnt Belong To This Employer',13:'Duplicate IP'};
 const NEED_DATE=[2,3,4,5,10], NO_DATE=[0,1,7,8,9,11,12,13];
-function showModule(m){activeModule=m;$('home').classList.add('hidden');$('workspace').classList.remove('hidden');$('moduleTitle').textContent=m==='pf'?'PF Management':'ESIC Management';$('moduleSub').textContent=m==='pf'?'Prepare EPF/EPS/EDLI calculations and the 11-field ECR TXT file.':'Prepare ESIC wage/contribution review and the official six-column upload workbook.';window.scrollTo(0,0)}
-function goHome(){$('workspace').classList.add('hidden');$('home').classList.remove('hidden');window.scrollTo(0,0)}
+const SENSEI_SETS=[
+  [
+    "“PF & ESIC protect workers' savings, health, and dignity—while keeping your company audit-ready!”",
+    "“PF began in 1952 and ESIC in 1948—now modernized under 2026 rules with ₹25,000 PF and ₹21,000 ESIC ceilings.”",
+    "✦ “Between you and me… my creator was Jack Rana, so I check every rupee twice before chai!”"
+  ],
+  [
+    "“Why PF? Mandatory retirement savings, EPS pension, and EDLI family protection—so workers never retire empty-handed.”",
+    "“2026 PF Update: EPF & EPS Schemes 2026 align with the Code on Social Security, ₹25,000 cap, & EPFO VISHWAS 2026.”",
+    "✦ “My creator Jack Rana always says: future-you will thank today's HR for spotless ECR files!”"
+  ],
+  [
+    "“Why ESIC? Cashless medical care plus sickness, maternity, and injury support for insured employees and families.”",
+    "“2026 ESIC Update: ESI Regulations, 2026 streamline compliance with ₹21,000 ceiling (0.75% EE / 3.25% ER) & Amnesty 2026.”",
+    "✦ “Healthy teams build strong companies—that's why my creator Jack Rana keeps ESIC front and center!”"
+  ],
+  [
+    "“Statutory compliance matters: clean monthly filings safeguard workers, build trust, and prevent costly audit penalties.”",
+    "“Workflow tip: Validate UANs, IP numbers, and NCP days here—then generate official challans on EPFO & ESIC portals.”",
+    "✦ “Spotted a typo early? Don't thank me—my creator was Jack Rana, and he hates messy spreadsheets!”"
+  ],
+  [
+    "“Social security (PF & ESIC) paired with workplace safety (DISH) creates a fair, protected workplace.”",
+    "“Need bare Acts or state safety rules? Use the Indian Labour Law Links below for Labour Codes, India Code & DISH.”",
+    "✦ “Confession time: my creator Jack Rana still checks NCP days manually once in a while just to keep me sharp!”"
+  ]
+];
+let senseiIdx=0;
+function renderSenseiMessages(advance){
+  const feed=$('senseiFeed');if(!feed)return;
+  if(advance){
+    try{
+      const raw=localStorage.getItem('pf_esic_sensei_idx');
+      const saved=raw===null?-1:Number(raw);
+      senseiIdx=Number.isInteger(saved)?(saved+1)%SENSEI_SETS.length:0;
+      localStorage.setItem('pf_esic_sensei_idx',String(senseiIdx));
+    }catch(_){senseiIdx=(senseiIdx+1)%SENSEI_SETS.length;}
+  }
+  const msgs=SENSEI_SETS[senseiIdx]||SENSEI_SETS[0];
+  feed.innerHTML='';
+  msgs.forEach(txt=>{
+    const box=document.createElement('div');
+    box.className='sensei-msg';
+    const parts=txt.split('Jack Rana');
+    parts.forEach((p,idx)=>{
+      box.appendChild(document.createTextNode(p));
+      if(idx<parts.length-1){const b=document.createElement('b');b.textContent='Jack Rana';box.appendChild(b);}
+    });
+    feed.appendChild(box);
+  });
+}
+function nextSenseiSet(){renderSenseiMessages(true)}
+function showModule(m){activeModule=m;$('home').classList.add('hidden');$('workspace').classList.remove('hidden');$('moduleTitle').textContent=m==='pf'?'PF Management':'ESIC Management';$('moduleSub').textContent=m==='pf'?'Prepare EPF/EPS/EDLI calculations and the 11-field ECR TXT file.':'Prepare ESIC wage/contribution review and the official six-column upload workbook.';$('pfPortalCard').classList.toggle('hidden',m!=='pf');$('esicPortalCard').classList.toggle('hidden',m!=='esi');window.scrollTo(0,0)}
+function goHome(){$('workspace').classList.add('hidden');$('home').classList.remove('hidden');renderSenseiMessages(true);window.scrollTo(0,0)}
 function num(v){if(v===null||v===undefined||String(v).trim()==='')return null;let n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:NaN}
 function round(v){return Math.round((Number(v)||0)+Number.EPSILON)}
 function ceilRupee(v){return Math.ceil((Number(v)||0)-1e-10)}
@@ -170,7 +909,7 @@ function downloadESIC(){let v=validate(getConfig());if(v.errors.length){alert('C
 function downloadReport(){if(!window.XLSX){alert('Excel library did not load.');return}let H=['Employee ID','ESIC IP','UAN','Employee Name','DOJ','Paid Days','OT Hours','NCP Days (calculated)','PF Refunds (default 0)','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI contribution estimate','Employee PF','Employer EPS','Employer EPF','ESIC Covered','ESIC Wages','ESIC Employee','ESIC Employer'];let data=calculated.map(x=>[x.id,x.esic,x.uan,x.name,x.doj,x.paid,x.ot,x.ncp,x.refund,x.base,x.ot,x.gross,x.epf,x.eps,x.edli,x.edliContribution,x.ee,x.epsShare,x.er,x.esiCovered?'Yes':'No',x.esiW,x.esiEE,x.esiER]);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H,...data]),'Calculation Report');XLSX.writeFile(wb,'PF_ESIC_Calculation_Report_'+getConfig().month+'.xlsx')}
 function clearData(){employees=[];calculated=[];$('uploadFile').value='';$('review').classList.add('hidden');setStatus('Data cleared from this page.','info')}
 document.querySelectorAll('#workspace input').forEach(el=>{if(el.id!=='uploadFile')el.addEventListener('change',()=>{if(employees.length)render()})});
-(function init(){let d=new Date();d.setMonth(d.getMonth()-1);$('wageMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})();
+(function init(){let d=new Date();d.setMonth(d.getMonth()-1);$('wageMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderSenseiMessages(true)})();
 </script>
 
 <script>
