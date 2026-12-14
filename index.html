@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<meta name="description" content="PF and ESIC HRMS compliance workbook and statutory upload preparation.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>HRMS | PF & ESIC Compliance</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172b4d;--muted:#64748b;--line:#dce4ee;--blue:#1769aa;--blue2:#eaf3fb;--green:#12805c;--red:#b42318;--amber:#946200;--shadow:0 8px 24px rgba(20,45,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102a43,#174f78);color:#fff;padding:22px max(18px,calc((100% - 1220px)/2));}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:48px;height:48px;border-radius:13px;background:#fff;color:#174f78;display:grid;place-items:center;font-weight:900;font-size:14px}
+h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d8e8f5}
+main{max-width:1220px;margin:22px auto;padding:0 16px 44px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.muted,.hint{color:var(--muted)}.hint{font-size:12px;margin:7px 0 0}
+.homegrid,.stats,.grid{display:grid;gap:12px}.homegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.module{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fff;cursor:pointer;text-align:left;transition:.15s}
+.module:hover{border-color:var(--blue);transform:translateY(-1px)}.module{color:#172b4d}.module strong{color:#172b4d}.module .muted{color:#415a77}.module .symbol{font-size:27px}.module strong{display:block;font-size:18px;margin:7px 0 2px}
+.module.pf{background:linear-gradient(145deg,#f3f8ff,#fff)}.module.esi{background:linear-gradient(145deg,#f0fbf6,#fff)}
+.stat{border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:20px}
+label{display:block;font-size:12px;font-weight:700;color:#52647a;margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172b4d;font:inherit;min-height:38px}
+input:focus,select:focus{outline:2px solid #bfdbfe;border-color:#4d91ca}
+.field{min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#eef4fa;color:#185b91;border:1px solid #d3e1ee}
+button.success{background:#12805c}button.danger{background:#fff0ef;color:#a52820;border:1px solid #f2c6c2}
+button:disabled{opacity:.45;cursor:not-allowed}
+.notice{border-radius:9px;padding:11px 13px;margin:10px 0;font-size:13px}.info{background:#edf5fc;color:#174f78}.warn{background:#fff7e5;color:#795500}.error{background:#fff0ef;color:#9d2118}.ok{background:#eaf8f1;color:#126346}
+.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px;max-height:440px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}th{position:sticky;top:0;background:#edf3f8;z-index:1}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:11px}.quote{font-size:16px;font-weight:600;color:#254d70;text-align:center;padding:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{border-radius:999px;padding:6px 10px;background:#edf3f8;color:#52647a;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:17px}.homegrid{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.card{padding:14px}.stats{grid-template-columns:1fr 1fr}.module{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="headrow">
+  <div class="brand"><div class="brandmark">HRMS</div><div><h1>PF & ESIC Compliance</h1><p>Payroll data preparation · validation · statutory upload files</p></div></div>
+  <div class="pill" style="background:#ffffff20;color:#fff">Single-file browser application</div>
+</div></header>
+<main>
+<section id="home">
+  <div class="card">
+    <div class="toolbar"><div><h2>HR Compliance Dashboard</h2><div class="muted">Select the statutory module you want to process.</div></div><span class="pill">PF · ESIC · ECR</span></div>
+    <div class="homegrid" style="margin-top:16px">
+      <button class="module pf" onclick="showModule('pf')"><span class="symbol">🛡️</span><strong>PF Management</strong><span class="muted">EPF · EPS · EDLI · ECR TXT</span></button>
+      <button class="module esi" onclick="showModule('esi')"><span class="symbol">➕</span><strong>ESIC Management</strong><span class="muted">IP contribution · Monthly Excel upload</span></button>
+    </div>
+    <div class="quote">“Good compliance is not just a process; it is a commitment to people.”</div>
+  </div>
+  <div class="card">
+    <h2>PF and ESIC – quick reference</h2>
+    <div class="grid">
+      <div><h3>Provident Fund</h3><p class="muted">A statutory social-security savings arrangement. Employer and employee contributions are reported through the EPFO ECR process.</p></div>
+      <div><h3>ESI</h3><p class="muted">A social-insurance scheme providing eligible insured persons and their families with medical and other statutory benefits.</p></div>
+      <div><h3>Monthly processing</h3><p class="muted">Prepare employee-wise wage data, validate identifiers and contribution details, then upload the prescribed file to the government portal.</p></div>
+      <div><h3>Important limitation</h3><p class="muted">This tool prepares calculation reports and upload files. The official challan and payment confirmation must be generated on the EPFO/ESIC portals.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Statutory reference settings</h2>
+    <div class="notice warn">Rates and wage ceilings are editable settings, not a substitute for checking the latest notification, establishment coverage, exemptions and employee-specific membership status before filing.</div>
+    <p class="muted small">Reference portals: <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener">EPFO</a> · <a href="https://www.esic.gov.in/" target="_blank" rel="noopener">ESIC</a> · <a href="https://labour.gov.in/" target="_blank" rel="noopener">Ministry of Labour</a></p>
+  </div>
+</section>
+
+<section id="workspace" class="hidden">
+  <div class="toolbar" style="margin-bottom:12px">
+    <div><h2 id="moduleTitle">PF Management</h2><div class="muted" id="moduleSub">Upload employee data, review calculations and download the required file.</div></div>
+    <div class="actions" style="margin:0"><button class="secondary" onclick="goHome()">← Home</button></div>
+  </div>
+  <div class="card">
+    <h2>1. Wage period and calculation settings</h2>
+    <div class="grid">
+      <div class="field"><label for="wageMonth">Wage month *</label><input id="wageMonth" type="month"></div>
+      <div class="field"><label for="dailyRate">Daily wage rate (₹)</label><input id="dailyRate" type="number" min="0" step=".01" value="597"></div>
+      <div class="field"><label for="otDivisor">OT divisor (hours/day)</label><input id="otDivisor" type="number" min="1" step=".1" value="8"></div>
+      <div class="field"><label for="pfCeiling">EPF wage ceiling / cap (₹)</label><input id="pfCeiling" type="number" min="0" value="25000"></div>
+      <div class="field"><label for="epsCeiling">EPS wage ceiling (₹)</label><input id="epsCeiling" type="number" min="0" value="25000"></div>
+      <div class="field"><label for="edliCeiling">EDLI wage ceiling (₹)</label><input id="edliCeiling" type="number" min="0" value="25000"></div>
+      <div class="field"><label for="eeRate">Employee PF rate (%)</label><input id="eeRate" type="number" min="0" step=".01" value="12"></div>
+      <div class="field"><label for="epsRate">Employer EPS rate (%)</label><input id="epsRate" type="number" min="0" step=".01" value="8.33"></div>
+      <div class="field"><label for="edliRate">EDLI rate (%) – estimate only</label><input id="edliRate" type="number" min="0" step=".01" value="0.5"></div>
+      <div class="field"><label for="esiCeiling">ESIC wage ceiling (₹)</label><input id="esiCeiling" type="number" min="0" value="21000"></div>
+      <div class="field"><label for="esiEeRate">ESIC employee rate (%)</label><input id="esiEeRate" type="number" min="0" step=".01" value="0.75"></div>
+      <div class="field"><label for="esiErRate">ESIC employer rate (%)</label><input id="esiErRate" type="number" min="0" step=".01" value="3.25"></div>
+    </div>
+    <div class="notice info">Wage logic: Basic calculated wages = Paid Days × Daily Rate. OT amount = (Daily Rate ÷ OT Divisor) × OT Hours. A Gross Wages Override can replace the calculated basic wages. OT is added to gross wages. PF wage components and ESIC coverage must be checked against the applicable statutory definition.</div>
+  </div>
+  <div class="card">
+    <h2>2. Employee template and upload</h2>
+    <p class="muted small">Enter only the seven employee fields shown in the template. NCP Days and all PF/ESIC calculations are generated automatically from the selected wage month and employee details.</p>
+    <div class="actions">
+      <button onclick="downloadTemplate()">Download Excel input template</button>
+      <input id="uploadFile" type="file" accept=".xlsx,.xls,.csv" style="max-width:340px">
+      <button class="secondary" onclick="uploadData()">Upload and read</button>
+      <button class="danger" onclick="clearData()">Clear data</button>
+    </div>
+    <div id="uploadStatus" class="notice info">No employee file loaded.</div>
+    <div class="hint">NCP Days are calculated automatically: calendar days from the later of DOJ or the first day of the selected month, minus Paid Days. No separate NCP input is required.</div>
+  </div>
+  <div id="review" class="card hidden">
+    <div class="toolbar"><h2>3. Calculation review</h2><span class="pill" id="recordCount">0 employees</span></div>
+    <div class="stats">
+      <div class="stat"><span>Employees loaded</span><b id="sEmployees">0</b></div>
+      <div class="stat"><span>PF employee + employer share</span><b id="sPF">₹0</b></div>
+      <div class="stat"><span>ESIC eligible / marked covered</span><b id="sESIC">0</b></div>
+      <div class="stat"><span>ESIC contribution estimate</span><b id="sESICAmt">₹0</b></div>
+    </div>
+    <div id="validation" class="notice warn">Waiting for data.</div>
+    <div class="tablewrap"><table id="resultTable"><thead></thead><tbody></tbody></table></div>
+    <div class="actions">
+      <button id="downloadECR" onclick="downloadECR()" disabled>Download PF ECR TXT</button>
+      <button id="downloadESI" class="success" onclick="downloadESIC()" disabled>Download ESIC upload Excel</button>
+      <button class="secondary" onclick="downloadReport()">Download calculation report</button>
+    </div>
+    <p class="hint">The PF ECR output has exactly 11 fields separated by #~#. The ESIC upload output follows the six columns in your uploaded MC_Template11.xlsx. The portal performs final validations and challan generation.</p>
+  </div>
+</section>
+<footer>Local browser processing. Do not use a shared/public computer for employee payroll data. Keep secure backups and verify all outputs before statutory filing.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let employees=[], calculated=[], activeModule='pf';
+const INPUT_HEADERS=['Helper ID','ESIC IP Number','UAN','Employee Name','DOJ (DD/MM/YYYY)','Paid Days','Over Time'];
+const ESIC_HEADERS=['IP Number \\n(10 Digits)','IP Name\\n( Only alphabets and space )','No of Days for which wages paid/payable during the month','Total Monthly Wages',' Reason Code for Zero workings days(numeric only; provide 0 for all other reasons- Click on the link for reference)',' Last Working Day\\n( Format DD/MM/YYYY  or DD-MM-YYYY)'];
+const REASONS={0:'Without Reason',1:'On Leave',2:'Left Service',3:'Retired',4:'Out of Coverage',5:'Expired',6:'Non Implemented area',7:'Compliance by Immediate Employer',8:'Suspension of work',9:'Strike/Lockout',10:'Retrenchment',11:'No Work',12:'Doesnt Belong To This Employer',13:'Duplicate IP'};
+const NEED_DATE=[2,3,4,5,10], NO_DATE=[0,1,7,8,9,11,12,13];
+function showModule(m){activeModule=m;$('home').classList.add('hidden');$('workspace').classList.remove('hidden');$('moduleTitle').textContent=m==='pf'?'PF Management':'ESIC Management';$('moduleSub').textContent=m==='pf'?'Prepare EPF/EPS/EDLI calculations and the 11-field ECR TXT file.':'Prepare ESIC wage/contribution review and the official six-column upload workbook.';window.scrollTo(0,0)}
+function goHome(){$('workspace').classList.add('hidden');$('home').classList.remove('hidden');window.scrollTo(0,0)}
+function num(v){if(v===null||v===undefined||String(v).trim()==='')return null;let n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:NaN}
+function round(v){return Math.round((Number(v)||0)+Number.EPSILON)}
+function ceilRupee(v){return Math.ceil((Number(v)||0)-1e-10)}
+function fmt(v){return '₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:0})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function monthDays(){let m=$('wageMonth').value;if(!m)return 31;let [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()}
+function getConfig(){return {month:$('wageMonth').value,rate:num($('dailyRate').value)||0,otDiv:num($('otDivisor').value)||0,pfCap:num($('pfCeiling').value)||0,epsCap:num($('epsCeiling').value)||0,edliCap:num($('edliCeiling').value)||0,eeRate:num($('eeRate').value)||0,epsRate:num($('epsRate').value)||0,edliRate:num($('edliRate').value)||0,esiCap:num($('esiCeiling').value)||0,esiEe:num($('esiEeRate').value)||0,esiEr:num($('esiErRate').value)||0}}
+
+function getEligibleCalendarDays(e,c){if(!c.month||!validDate(e.doj))return null;let [y,mo]=c.month.split('-').map(Number);let monthStart=new Date(y,mo-1,1);let monthEnd=new Date(y,mo,0);let [dd,mm,yyyy]=e.doj.split('-').map(Number);let doj=new Date(yyyy,mm-1,dd);let start=doj>monthStart?doj:monthStart;if(start>monthEnd)return 0;return Math.floor((monthEnd-start)/86400000)+1}
+function getNcpDays(e,c){let eligible=getEligibleCalendarDays(e,c);if(eligible===null||!Number.isInteger(e.paid)||e.paid<0)return null;return Math.max(0,eligible-e.paid)}
+function dateNorm(v){if(v===null||v===undefined||v==='')return '';if(typeof v==='number'&&window.XLSX){let d=XLSX.SSF.parse_date_code(v);if(d)return `${String(d.d).padStart(2,'0')}-${String(d.m).padStart(2,'0')}-${d.y}`}let s=String(v).trim();let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return `${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}-${m[3]}`;m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}-${m[2]}-${m[1]}`:s}
+function validDate(s){let m=String(s||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return false;let d=new Date(+m[3],+m[2]-1,+m[1]);return d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1]}
+
+function toEmployee(r,idx){return {row:idx+2,flag:0,id:String(r[0]??'').trim(),esic:String(r[1]??'').trim().replace(/\.0$/,''),uan:String(r[2]??'').trim().replace(/\.0$/,''),name:String(r[3]??'').trim(),doj:dateNorm(r[4]),paid:num(r[5]),ot:num(r[6])??0,fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}}
+function downloadTemplate(){if(!window.XLSX){alert('Excel library did not load. Connect to the internet and refresh this file.');return}let wb=XLSX.utils.book_new();let sample=['EMP001','1234567890','100000000000','SAMPLE EMPLOYEE','13/11/2026',10,0];let ws=XLSX.utils.aoa_to_sheet([INPUT_HEADERS,sample]);ws['!cols']=[{wch:18},{wch:18},{wch:18},{wch:28},{wch:18},{wch:14},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,'Employee Input');let guide=[['Field','Instruction'],['Helper ID','Unique employee/helper identifier. Duplicates are not allowed.'],['ESIC IP Number','10-digit ESIC IP number. Must be unique when provided.'],['UAN','12-digit UAN. Must be unique.'],['Employee Name','Enter the employee name.'],['DOJ','Date of joining in DD/MM/YYYY format.'],['Paid Days','Enter the number of paid days for the selected wage month.'],['Over Time','Enter total overtime hours for the selected wage month.'],['NCP Days','Calculated automatically using selected month end, DOJ and Paid Days.'],['Zero paid days','ESIC reason code defaults to 0 (Without Reason). If another reason applies, verify/update the ESIC upload sheet before filing.'],['Sample row','Delete the sample row before processing real employee data.']];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),'Instructions');XLSX.writeFile(wb,'PF_ESIC_HRMS_Input_Template.xlsx')}
+async function uploadData(){let f=$('uploadFile').files[0];if(!f){setStatus('Select an Excel or CSV file first.','error');return}if(!window.XLSX){setStatus('Excel reader did not load. Check internet connection and refresh.','error');return}try{let data=await f.arrayBuffer(),wb=XLSX.read(data,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});let headerAt=a.findIndex(r=>{let z=r.map(v=>String(v??'').trim().toLowerCase());return z.includes('helper id')&&z.includes('esic ip number')&&z.includes('uan')&&z.includes('employee name')&&z.some(v=>v.includes('doj'))&&z.some(v=>v.includes('paid days'))});if(headerAt>=0){let h=a[headerAt].map(v=>String(v??'').trim().toLowerCase());let ix={id:h.indexOf('helper id'),esic:h.indexOf('esic ip number'),uan:h.indexOf('uan'),name:h.indexOf('employee name'),doj:h.findIndex(v=>v.includes('doj')),paid:h.findIndex(v=>v.includes('paid days')),ot:h.findIndex(v=>v.includes('over time')||v==='overtime')};employees=a.slice(headerAt+1).filter(r=>r.some(v=>String(v??'').trim()!=='')&&!String(r[ix.id]??'').toUpperCase().includes('SAMPLE')).map((r,i)=>({row:headerAt+i+2,flag:0,id:String(r[ix.id]??'').trim(),esic:String(r[ix.esic]??'').trim().replace(/\.0$/,''),uan:String(r[ix.uan]??'').trim().replace(/\.0$/,''),name:String(r[ix.name]??'').trim(),doj:dateNorm(r[ix.doj]),paid:num(r[ix.paid]),ot:num(r[ix.ot])??0,fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}));}
+else {let legacyAt=a.findIndex(r=>{let z=r.map(v=>String(v??'').trim().toLowerCase());return z.includes('id')&&z.includes('esic')&&z.includes('uan')&&z.includes('name')&&z.includes('doj')&&z.some(v=>v.includes('paid days'))});if(legacyAt<0)throw Error('Headings not found. Use the seven-column HRMS input template or a supported legacy payroll workbook.');let h=a[legacyAt].map(v=>String(v??'').trim().toLowerCase());let ix={flag:h.indexOf('helper'),id:h.indexOf('id'),esic:h.indexOf('esic'),uan:h.indexOf('uan'),name:h.indexOf('name'),doj:h.indexOf('doj'),paid:h.findIndex(v=>v.includes('paid days')),ot:h.findIndex(v=>v.includes('over time')||v==='overtime')};employees=a.slice(legacyAt+1).filter(r=>[ix.id,ix.uan,ix.name].some(k=>k>=0&&String(r[k]??'').trim()!=='')).map((r,i)=>({row:legacyAt+i+2,flag:0,id:String(r[ix.id]??'').trim(),esic:String(r[ix.esic]??'').trim().replace(/\.0$/,''),uan:String(r[ix.uan]??'').trim().replace(/\.0$/,''),name:String(r[ix.name]??'').trim(),doj:dateNorm(r[ix.doj]),paid:num(r[ix.paid]),ot:ix.ot<0?0:(num(r[ix.ot])??0),fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}));}
+if(!employees.length)throw Error('No employee rows found.');setStatus(`Loaded ${employees.length} employee record(s). NCP Days will be calculated automatically from DOJ and the selected wage month.`, 'ok');render()}catch(e){employees=[];calculated=[];render();setStatus('Upload failed: '+e.message,'error')}}
+function setStatus(t,cls){$('uploadStatus').className='notice '+cls;$('uploadStatus').textContent=t}
+function calculate(e,c){let ncp=getNcpDays(e,c);let base=e.grossOverride!==null?e.grossOverride:(e.paid??0)*c.rate;let ot=(c.otDiv>0?c.rate/c.otDiv*e.ot:0);let gross=round(base+ot);let epf=Math.min(Math.max(0,base),c.pfCap);let eps=e.flag===1?0:Math.min(epf,c.epsCap);let edli=Math.min(epf,c.edliCap);let ee=round(epf*c.eeRate/100);let epsShare=round(eps*c.epsRate/100);let er=ee-epsShare;let fixed=e.fixed!==null?e.fixed:(c.rate*26);let status=e.esiStatus==='Y'?true:e.esiStatus==='N'?false:fixed<=c.esiCap;let esiW=status?gross:0;let esiEE=status?ceilRupee(esiW*c.esiEe/100):0;let esiER=status?ceilRupee(esiW*c.esiEr/100):0;let edliContribution=round(edli*c.edliRate/100);return {...e,ncp,base,ot,gross,epf,eps,edli,edliContribution,ee,epsShare,er,fixed,esiCovered:status,esiW,esiEE,esiER}}
+function validate(c){let errors=[],warnings=[],ids=new Set(),uans=new Set(),ips=new Set(),days=monthDays();if(!c.month)errors.push('Select wage month.');if(c.rate<=0||c.otDiv<=0)errors.push('Daily rate and OT divisor must be greater than zero.');if(!employees.length)errors.push('No employee data loaded.');calculated.forEach(x=>{let tag=`Row ${x.row}${x.name?' – '+x.name:''}`;if(!x.id)errors.push(tag+': Employee ID missing.');else if(ids.has(x.id))errors.push(tag+': duplicate Employee ID.');ids.add(x.id);if(!/^\d{12}$/.test(x.uan))errors.push(tag+': UAN must contain exactly 12 digits.');else if(uans.has(x.uan))errors.push(tag+': duplicate UAN.');uans.add(x.uan);if(!x.name.trim())errors.push(tag+': Employee name missing.');if(x.name.includes('#~#')||/[\r\n]/.test(x.name))errors.push(tag+': Employee name contains a prohibited delimiter or line break.');if(!validDate(x.doj))errors.push(tag+': DOJ is required in DD/MM/YYYY format.');let eligibleDays=getEligibleCalendarDays(x,c);if(x.paid===null||!Number.isInteger(x.paid)||x.paid<0||eligibleDays===null||x.paid>eligibleDays)errors.push(tag+': Paid Days must be a whole number within the employee calendar period from DOJ to month end ('+(eligibleDays===null?'check DOJ':eligibleDays)+' eligible days).');if(![0,1].includes(x.flag))errors.push(tag+': EPS Exclusion Flag must be 0 or 1.');if(x.ot<0||x.refund<0)errors.push(tag+': OT and Refunds cannot be negative.');if(x.grossOverride!==null&&x.grossOverride<0)errors.push(tag+': Gross Wages Override cannot be negative.');if(x.fixed!==null&&x.fixed<0)errors.push(tag+': Fixed Monthly Wage cannot be negative.');if(x.esi){/* reserved */}if(x.esic){if(!/^\d{10}$/.test(x.esic))errors.push(tag+': ESIC IP Number must contain exactly 10 digits.');else if(ips.has(x.esic))errors.push(tag+': duplicate ESIC IP Number.');ips.add(x.esic)}if(x.esiCovered&&!/^\d{10}$/.test(x.esic))errors.push(tag+': ESIC marked covered but valid 10-digit IP number is missing.');if(x.paid===0){if(!Number.isInteger(x.reason)||!(x.reason in REASONS))errors.push(tag+': Select a valid ESIC zero-wage reason code.');if(NEED_DATE.includes(x.reason)&&!validDate(x.lwd))errors.push(tag+': Reason code '+x.reason+' requires Last Working Day.');if(NO_DATE.includes(x.reason)&&x.lwd)errors.push(tag+': Last Working Day must be blank for reason code '+x.reason+'.');if(x.reason===4&&!['04','10'].includes(c.month.slice(5,7)))errors.push(tag+': Out of Coverage (code 4) is permitted only for April or October in the supplied template.')}else if(x.lwd)errors.push(tag+': Last Working Day must be blank when paid days are greater than zero.');if(x.esiStatus!=='Y'&&x.esiStatus!=='N'&&x.fixed===null)warnings.push(tag+': ESIC coverage is estimated from Daily Rate × 26; confirm contribution-period continuity.');if(x.flag===1)warnings.push(tag+': EPS is excluded by manual flag. Verify membership eligibility before filing.');if(x.ncp!==null&&x.paid+x.ncp>days)warnings.push(tag+': Paid Days + NCP Days exceed calendar days; verify attendance basis.')});return {errors,warnings}}
+function editEmployee(i,k,v){employees[i][k]=v===''?null:Number(v);render()}
+function render(){let c=getConfig();calculated=employees.map(e=>calculate(e,c));let v=validate(c);$('review').classList.toggle('hidden',!employees.length);if(!employees.length)return;$('recordCount').textContent=employees.length+' employees';$('sEmployees').textContent=employees.length;$('sPF').textContent=fmt(sum('ee')+sum('er')+sum('epsShare'));$('sESIC').textContent=calculated.filter(x=>x.esiCovered).length;$('sESICAmt').textContent=fmt(sum('esiEE')+sum('esiER'));let box=$('validation');box.className='notice '+(v.errors.length?'error':v.warnings.length?'warn':'ok');box.textContent=v.errors.length?`Download blocked: ${v.errors.length} error(s). ${v.errors.slice(0,8).join(' | ')}`:v.warnings.length?`No blocking errors. ${v.warnings.length} warning(s): ${v.warnings.slice(0,8).join(' | ')}`:'Validation passed. Review employee values before downloading.';$('downloadECR').disabled=v.errors.length>0;$('downloadESI').disabled=v.errors.length>0||!calculated.some(x=>x.esic);let th=['Helper ID','UAN','ESIC IP','Employee Name','DOJ','Paid Days','NCP Days (calculated)','OT Hours','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI estimate','EE PF','EPS Share','ER PF','ESIC Covered','ESIC Wages','ESIC EE','ESIC ER'];$('resultTable').querySelector('thead').innerHTML='<tr>'+th.map(t=>'<th>'+t+'</th>').join('')+'</tr>';$('resultTable').querySelector('tbody').innerHTML=calculated.map((x,i)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.uan)}</td><td>${esc(x.esic)}</td><td>${esc(x.name)}</td><td>${esc(x.doj)}</td><td>${x.paid??''}</td><td>${x.ncp??''}</td><td>${x.ot??0}</td><td class="num">${fmt(x.base)}</td><td class="num">${fmt(x.ot)}</td><td class="num">${fmt(x.gross)}</td><td class="num">${fmt(x.epf)}</td><td class="num">${fmt(x.eps)}</td><td class="num">${fmt(x.edli)}</td><td class="num">${fmt(x.edliContribution)}</td><td class="num">${fmt(x.ee)}</td><td class="num">${fmt(x.epsShare)}</td><td class="num">${fmt(x.er)}</td><td>${x.esiCovered?'Yes':'No'}</td><td class="num">${fmt(x.esiW)}</td><td class="num">${fmt(x.esiEE)}</td><td class="num">${fmt(x.esiER)}</td></tr>`).join('')}
+function sum(k){return calculated.reduce((s,x)=>s+(Number(x[k])||0),0)}
+function downloadBlob(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function downloadECR(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}let lines=calculated.map(x=>[x.uan,x.name,x.gross,x.epf,x.eps,x.edli,x.ee,x.epsShare,x.er,x.ncp,0].join('#~#'));if(lines.some(l=>l.split('#~#').length!==11)){alert('ECR validation failed: each line must contain exactly 11 fields.');return}downloadBlob('PF_ECR_'+getConfig().month+'.txt',lines.join('\r\n')+'\r\n','text/plain;charset=utf-8')}
+function downloadESIC(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}if(!window.XLSX){alert('Excel library did not load.');return}let rows=[ESIC_HEADERS,...calculated.filter(x=>x.esic&&x.esiCovered).map(x=>[x.esic,x.name.replace(/[^A-Za-z ]/g,' ').replace(/\s+/g,' ').trim(),x.paid,x.esiW,x.paid===0?x.reason:0,x.paid===0&&NEED_DATE.includes(x.reason)?x.lwd.replace(/-/g,'/'):''])];let wb=XLSX.utils.book_new();let ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:28},{wch:25},{wch:18},{wch:60},{wch:25}];XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,'ESIC_Monthly_Upload_'+getConfig().month+'.xlsx')}
+function downloadReport(){if(!window.XLSX){alert('Excel library did not load.');return}let H=['Employee ID','ESIC IP','UAN','Employee Name','DOJ','Paid Days','OT Hours','NCP Days (calculated)','PF Refunds (default 0)','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI contribution estimate','Employee PF','Employer EPS','Employer EPF','ESIC Covered','ESIC Wages','ESIC Employee','ESIC Employer'];let data=calculated.map(x=>[x.id,x.esic,x.uan,x.name,x.doj,x.paid,x.ot,x.ncp,x.refund,x.base,x.ot,x.gross,x.epf,x.eps,x.edli,x.edliContribution,x.ee,x.epsShare,x.er,x.esiCovered?'Yes':'No',x.esiW,x.esiEE,x.esiER]);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H,...data]),'Calculation Report');XLSX.writeFile(wb,'PF_ESIC_Calculation_Report_'+getConfig().month+'.xlsx')}
+function clearData(){employees=[];calculated=[];$('uploadFile').value='';$('review').classList.add('hidden');setStatus('Data cleared from this page.','info')}
+document.querySelectorAll('#workspace input').forEach(el=>{if(el.id!=='uploadFile')el.addEventListener('change',()=>{if(employees.length)render()})});
+(function init(){let d=new Date();d.setMonth(d.getMonth()-1);$('wageMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.warn('PWA service worker registration failed:', err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>

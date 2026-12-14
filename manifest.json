@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "PF & ESIC HRMS Compliance",
+  "short_name": "PF ESIC HRMS",
+  "description": "HRMS tool for PF ECR and ESIC monthly upload preparation.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
