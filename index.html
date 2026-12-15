@@ -364,6 +364,14 @@ button.secondary:hover:not(:disabled){box-shadow:0 4px 12px rgba(33,140,88,.12)}
 button.success{background:linear-gradient(135deg,#198754,#11663f)}
 button.danger{background:#fff0ef;color:#a52820;border:1px solid #f2c6c2}
 button:disabled{opacity:.45;cursor:not-allowed}
+.export-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:14px}
+.export-group{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:8px 11px;border-radius:14px;
+  background:rgba(246,253,248,.92);
+  border:1px solid rgba(44,138,88,.18);
+}
+.export-label{font-size:12px;font-weight:800;color:var(--green-dark);padding:0 4px}
 
 .notice{border-radius:11px;padding:11px 13px;margin:10px 0;font-size:13px}
 .info{background:#eaf7ef;color:#1b5e3d;border:1px solid rgba(44,138,88,.16)}
@@ -798,12 +806,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     </div>
     <div id="validation" class="notice warn">Waiting for data.</div>
     <div class="tablewrap"><table id="resultTable"><thead></thead><tbody></tbody></table></div>
-    <div class="actions">
-      <button id="downloadECR" onclick="downloadECR()" disabled>Download PF ECR TXT</button>
-      <button id="downloadESI" class="success" onclick="downloadESIC()" disabled>Download ESIC upload Excel</button>
-      <button class="secondary" onclick="downloadReport()">Download calculation report</button>
+    <div class="export-bar">
+      <div class="export-group">
+        <span class="export-label">PF Generate:</span>
+        <button id="downloadECR" onclick="downloadECR()" disabled>Text (ECR TXT)</button>
+        <button id="downloadPFPDF" class="secondary" onclick="downloadPFPDF()" disabled>PDF</button>
+        <button id="downloadPFExcel" class="secondary" onclick="downloadPFExcel()" disabled>Excel</button>
+      </div>
+      <div class="export-group">
+        <span class="export-label">ESIC &amp; Report:</span>
+        <button id="downloadESI" class="success" onclick="downloadESIC()" disabled>ESIC upload Excel</button>
+        <button class="secondary" onclick="downloadReport()">Full calculation report</button>
+      </div>
     </div>
-    <p class="hint">The PF ECR output has exactly 11 fields separated by #~#. The ESIC upload output follows the six columns in your uploaded MC_Template11.xlsx. The portal performs final validations and challan generation.</p>
+    <p class="hint">PF Generate exports all 11 ECR fields (UAN Number, Associate Name, Wage PF, EPF/EPS/EDLI Wages, EPF/EPS/EPF-EPS Contributions, NCP Days, Refund 0) as ECR Text (#~#), PDF, or Excel. The ESIC upload output follows the six columns in your uploaded MC_Template11.xlsx.</p>
   </div>
 </section>
 <footer class="glass-footer-wrap">
@@ -901,10 +917,85 @@ function setStatus(t,cls){$('uploadStatus').className='notice '+cls;$('uploadSta
 function calculate(e,c){let ncp=getNcpDays(e,c);let base=e.grossOverride!==null?e.grossOverride:(e.paid??0)*c.rate;let ot=(c.otDiv>0?c.rate/c.otDiv*e.ot:0);let gross=round(base+ot);let epf=Math.min(Math.max(0,base),c.pfCap);let eps=e.flag===1?0:Math.min(epf,c.epsCap);let edli=Math.min(epf,c.edliCap);let ee=round(epf*c.eeRate/100);let epsShare=round(eps*c.epsRate/100);let er=ee-epsShare;let fixed=e.fixed!==null?e.fixed:(c.rate*26);let status=e.esiStatus==='Y'?true:e.esiStatus==='N'?false:fixed<=c.esiCap;let esiW=status?gross:0;let esiEE=status?ceilRupee(esiW*c.esiEe/100):0;let esiER=status?ceilRupee(esiW*c.esiEr/100):0;let edliContribution=round(edli*c.edliRate/100);return {...e,ncp,base,ot,gross,epf,eps,edli,edliContribution,ee,epsShare,er,fixed,esiCovered:status,esiW,esiEE,esiER}}
 function validate(c){let errors=[],warnings=[],ids=new Set(),uans=new Set(),ips=new Set(),days=monthDays();if(!c.month)errors.push('Select wage month.');if(c.rate<=0||c.otDiv<=0)errors.push('Daily rate and OT divisor must be greater than zero.');if(!employees.length)errors.push('No employee data loaded.');calculated.forEach(x=>{let tag=`Row ${x.row}${x.name?' – '+x.name:''}`;if(!x.id)errors.push(tag+': Employee ID missing.');else if(ids.has(x.id))errors.push(tag+': duplicate Employee ID.');ids.add(x.id);if(!/^\d{12}$/.test(x.uan))errors.push(tag+': UAN must contain exactly 12 digits.');else if(uans.has(x.uan))errors.push(tag+': duplicate UAN.');uans.add(x.uan);if(!x.name.trim())errors.push(tag+': Employee name missing.');if(x.name.includes('#~#')||/[\r\n]/.test(x.name))errors.push(tag+': Employee name contains a prohibited delimiter or line break.');if(!validDate(x.doj))errors.push(tag+': DOJ is required in DD/MM/YYYY format.');let eligibleDays=getEligibleCalendarDays(x,c);if(x.paid===null||!Number.isInteger(x.paid)||x.paid<0||eligibleDays===null||x.paid>eligibleDays)errors.push(tag+': Paid Days must be a whole number within the employee calendar period from DOJ to month end ('+(eligibleDays===null?'check DOJ':eligibleDays)+' eligible days).');if(![0,1].includes(x.flag))errors.push(tag+': EPS Exclusion Flag must be 0 or 1.');if(x.ot<0||x.refund<0)errors.push(tag+': OT and Refunds cannot be negative.');if(x.grossOverride!==null&&x.grossOverride<0)errors.push(tag+': Gross Wages Override cannot be negative.');if(x.fixed!==null&&x.fixed<0)errors.push(tag+': Fixed Monthly Wage cannot be negative.');if(x.esi){/* reserved */}if(x.esic){if(!/^\d{10}$/.test(x.esic))errors.push(tag+': ESIC IP Number must contain exactly 10 digits.');else if(ips.has(x.esic))errors.push(tag+': duplicate ESIC IP Number.');ips.add(x.esic)}if(x.esiCovered&&!/^\d{10}$/.test(x.esic))errors.push(tag+': ESIC marked covered but valid 10-digit IP number is missing.');if(x.paid===0){if(!Number.isInteger(x.reason)||!(x.reason in REASONS))errors.push(tag+': Select a valid ESIC zero-wage reason code.');if(NEED_DATE.includes(x.reason)&&!validDate(x.lwd))errors.push(tag+': Reason code '+x.reason+' requires Last Working Day.');if(NO_DATE.includes(x.reason)&&x.lwd)errors.push(tag+': Last Working Day must be blank for reason code '+x.reason+'.');if(x.reason===4&&!['04','10'].includes(c.month.slice(5,7)))errors.push(tag+': Out of Coverage (code 4) is permitted only for April or October in the supplied template.')}else if(x.lwd)errors.push(tag+': Last Working Day must be blank when paid days are greater than zero.');if(x.esiStatus!=='Y'&&x.esiStatus!=='N'&&x.fixed===null)warnings.push(tag+': ESIC coverage is estimated from Daily Rate × 26; confirm contribution-period continuity.');if(x.flag===1)warnings.push(tag+': EPS is excluded by manual flag. Verify membership eligibility before filing.');if(x.ncp!==null&&x.paid+x.ncp>days)warnings.push(tag+': Paid Days + NCP Days exceed calendar days; verify attendance basis.')});return {errors,warnings}}
 function editEmployee(i,k,v){employees[i][k]=v===''?null:Number(v);render()}
-function render(){let c=getConfig();calculated=employees.map(e=>calculate(e,c));let v=validate(c);$('review').classList.toggle('hidden',!employees.length);if(!employees.length)return;$('recordCount').textContent=employees.length+' employees';$('sEmployees').textContent=employees.length;$('sPF').textContent=fmt(sum('ee')+sum('er')+sum('epsShare'));$('sESIC').textContent=calculated.filter(x=>x.esiCovered).length;$('sESICAmt').textContent=fmt(sum('esiEE')+sum('esiER'));let box=$('validation');box.className='notice '+(v.errors.length?'error':v.warnings.length?'warn':'ok');box.textContent=v.errors.length?`Download blocked: ${v.errors.length} error(s). ${v.errors.slice(0,8).join(' | ')}`:v.warnings.length?`No blocking errors. ${v.warnings.length} warning(s): ${v.warnings.slice(0,8).join(' | ')}`:'Validation passed. Review employee values before downloading.';$('downloadECR').disabled=v.errors.length>0;$('downloadESI').disabled=v.errors.length>0||!calculated.some(x=>x.esic);let th=['Helper ID','UAN','ESIC IP','Employee Name','DOJ','Paid Days','NCP Days (calculated)','OT Hours','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI estimate','EE PF','EPS Share','ER PF','ESIC Covered','ESIC Wages','ESIC EE','ESIC ER'];$('resultTable').querySelector('thead').innerHTML='<tr>'+th.map(t=>'<th>'+t+'</th>').join('')+'</tr>';$('resultTable').querySelector('tbody').innerHTML=calculated.map((x,i)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.uan)}</td><td>${esc(x.esic)}</td><td>${esc(x.name)}</td><td>${esc(x.doj)}</td><td>${x.paid??''}</td><td>${x.ncp??''}</td><td>${x.ot??0}</td><td class="num">${fmt(x.base)}</td><td class="num">${fmt(x.ot)}</td><td class="num">${fmt(x.gross)}</td><td class="num">${fmt(x.epf)}</td><td class="num">${fmt(x.eps)}</td><td class="num">${fmt(x.edli)}</td><td class="num">${fmt(x.edliContribution)}</td><td class="num">${fmt(x.ee)}</td><td class="num">${fmt(x.epsShare)}</td><td class="num">${fmt(x.er)}</td><td>${x.esiCovered?'Yes':'No'}</td><td class="num">${fmt(x.esiW)}</td><td class="num">${fmt(x.esiEE)}</td><td class="num">${fmt(x.esiER)}</td></tr>`).join('')}
+function render(){let c=getConfig();calculated=employees.map(e=>calculate(e,c));let v=validate(c);$('review').classList.toggle('hidden',!employees.length);if(!employees.length)return;$('recordCount').textContent=employees.length+' employees';$('sEmployees').textContent=employees.length;$('sPF').textContent=fmt(sum('ee')+sum('er')+sum('epsShare'));$('sESIC').textContent=calculated.filter(x=>x.esiCovered).length;$('sESICAmt').textContent=fmt(sum('esiEE')+sum('esiER'));let box=$('validation');box.className='notice '+(v.errors.length?'error':v.warnings.length?'warn':'ok');box.textContent=v.errors.length?`Download blocked: ${v.errors.length} error(s). ${v.errors.slice(0,8).join(' | ')}`:v.warnings.length?`No blocking errors. ${v.warnings.length} warning(s): ${v.warnings.slice(0,8).join(' | ')}`:'Validation passed. Review employee values before downloading.';$('downloadECR').disabled=v.errors.length>0;$('downloadPFPDF').disabled=v.errors.length>0;$('downloadPFExcel').disabled=v.errors.length>0;$('downloadESI').disabled=v.errors.length>0||!calculated.some(x=>x.esic);let th=['Helper ID','UAN','ESIC IP','Employee Name','DOJ','Paid Days','NCP Days (calculated)','OT Hours','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI estimate','EE PF','EPS Share','ER PF','ESIC Covered','ESIC Wages','ESIC EE','ESIC ER'];$('resultTable').querySelector('thead').innerHTML='<tr>'+th.map(t=>'<th>'+t+'</th>').join('')+'</tr>';$('resultTable').querySelector('tbody').innerHTML=calculated.map((x,i)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.uan)}</td><td>${esc(x.esic)}</td><td>${esc(x.name)}</td><td>${esc(x.doj)}</td><td>${x.paid??''}</td><td>${x.ncp??''}</td><td>${x.ot??0}</td><td class="num">${fmt(x.base)}</td><td class="num">${fmt(x.ot)}</td><td class="num">${fmt(x.gross)}</td><td class="num">${fmt(x.epf)}</td><td class="num">${fmt(x.eps)}</td><td class="num">${fmt(x.edli)}</td><td class="num">${fmt(x.edliContribution)}</td><td class="num">${fmt(x.ee)}</td><td class="num">${fmt(x.epsShare)}</td><td class="num">${fmt(x.er)}</td><td>${x.esiCovered?'Yes':'No'}</td><td class="num">${fmt(x.esiW)}</td><td class="num">${fmt(x.esiEE)}</td><td class="num">${fmt(x.esiER)}</td></tr>`).join('')}
 function sum(k){return calculated.reduce((s,x)=>s+(Number(x[k])||0),0)}
 function downloadBlob(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function downloadECR(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}let lines=calculated.map(x=>[x.uan,x.name,x.gross,x.epf,x.eps,x.edli,x.ee,x.epsShare,x.er,x.ncp,0].join('#~#'));if(lines.some(l=>l.split('#~#').length!==11)){alert('ECR validation failed: each line must contain exactly 11 fields.');return}downloadBlob('PF_ECR_'+getConfig().month+'.txt',lines.join('\r\n')+'\r\n','text/plain;charset=utf-8')}
+const PF_CALC_COLS=['UAN Number','Associate Name','Wage PF','EPF Wages','EPS Wages','EDLI Wages','Total EPF Contribution Remitted','Total EPS Contribution Remitted','Total EPF-EPS Contribution Remitted','NCP Days','Refund'];
+const PF_CALC_TAGS=['take form input','take form input','Calculation - Auto','Calculation - Auto','Calculation - Auto','Calculation - Auto','Calculation - Auto','Calculation - Auto','Calculation - Auto','Calculation - Auto','always 0'];
+function pfCalcRows(){return calculated.map(x=>[x.uan,x.name,x.gross,x.epf,x.eps,x.edli,x.ee,x.epsShare,x.er,x.ncp,0])}
+function pfCalcTotals(){return ['Total',calculated.length+' employee(s)',sum('gross'),sum('epf'),sum('eps'),sum('edli'),sum('ee'),sum('epsShare'),sum('er'),sum('ncp'),0]}
+function downloadECR(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}let lines=pfCalcRows().map(r=>r.join('#~#'));if(lines.some(l=>l.split('#~#').length!==11)){alert('ECR validation failed: each line must contain exactly 11 fields.');return}downloadBlob('PF_ECR_'+getConfig().month+'.txt',lines.join('\r\n')+'\r\n','text/plain;charset=utf-8')}
+function downloadPFExcel(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}if(!window.XLSX){alert('Excel library did not load.');return}let rows=[['PF calculation'],PF_CALC_TAGS,PF_CALC_COLS,...pfCalcRows(),pfCalcTotals()];let wb=XLSX.utils.book_new();let ws=XLSX.utils.aoa_to_sheet(rows);ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:10}}];ws['!cols']=[{wch:16},{wch:24},{wch:12},{wch:13},{wch:13},{wch:13},{wch:30},{wch:30},{wch:34},{wch:11},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,'PF Calculation');XLSX.writeFile(wb,'PF_Calculation_'+getConfig().month+'.xlsx')}
+function pdfAscii(v){return String(v??'').replace(/[^\x20-\x7e]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function pdfTextWidth(s,fs){let w=0;for(const ch of s){if(ch>='0'&&ch<='9')w+=0.556;else if(ch===' '||ch===','||ch==='.'||ch==='-')w+=0.278;else if(ch>='A'&&ch<='Z')w+=0.68;else w+=0.52}return w*fs}
+function buildSimplePdf(streams){
+  const objs=['1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n','','3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n','4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n'];
+  const kids=[];let id=5;
+  streams.forEach(st=>{
+    const pid=id++,cid=id++;
+    kids.push(pid+' 0 R');
+    objs[pid-1]=`${pid} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>\nendobj\n`;
+    objs[cid-1]=`${cid} 0 obj\n<< /Length ${st.length} >>\nstream\n${st}\nendstream\nendobj\n`;
+  });
+  objs[1]=`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>\nendobj\n`;
+  let out='%PDF-1.4\n';const offsets=[0];
+  objs.forEach(o=>{offsets.push(out.length);out+=o});
+  const xrefPos=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objs.length;i++)out+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&0xff;
+  return bytes;
+}
+function downloadPFPDF(){
+  const v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}
+  const c=getConfig(),rows=pfCalcRows(),totals=pfCalcTotals();
+  const widths=[76,118,56,56,56,58,88,88,92,58,44];
+  const hdrLines=[['UAN','Number'],['Associate','Name'],['Wage','PF'],['EPF','Wages'],['EPS','Wages'],['EDLI','Wages'],['Total EPF','Contribution','Remitted'],['Total EPS','Contribution','Remitted'],['Total EPF-EPS','Contribution','Remitted'],['NCP','Days'],['Refund']];
+  const perPage=20,totalPages=Math.max(1,Math.ceil(rows.length/perPage));
+  const streams=[];
+  for(let p=0;p<totalPages;p++){
+    const slice=rows.slice(p*perPage,(p+1)*perPage);
+    const cmds=[];
+    const txt=(font,size,x,y,s,rgb='0.09 0.22 0.16')=>cmds.push(`BT /${font} ${size} Tf ${rgb} rg 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfAscii(s)}) Tj ET`);
+    const box=(x,y,w,h,fill,stroke='0.78 0.87 0.82')=>{if(fill)cmds.push(`${fill} rg ${x} ${y} ${w} ${h} re f`);cmds.push(`0.5 w ${stroke} RG ${x} ${y} ${w} ${h} re S`)};
+    box(26,524,790,42,'0.88 0.96 0.91','0.20 0.56 0.37');
+    txt('F2',14,36,547,'PF calculation');
+    txt('F1',8.5,36,532,`Wage Month: ${c.month}  |  Employees: ${rows.length}  |  Page ${p+1} of ${totalPages}`,'0.22 0.40 0.31');
+    txt('F1',8,625,532,'PF & ESIC HRMS - Create by JackRana HR','0.22 0.40 0.31');
+    let cx=26;
+    PF_CALC_TAGS.forEach((tag,i)=>{box(cx,504,widths[i],14,'0.97 0.99 0.98');txt('F1',5.3,cx+3.5,509,tag,'0.30 0.45 0.37');cx+=widths[i]});
+    cx=26;
+    hdrLines.forEach((lines,i)=>{
+      box(cx,468,widths[i],36,'0.14 0.52 0.34','0.12 0.44 0.28');
+      const startY=lines.length===3?492:lines.length===2?488:483;
+      lines.forEach((ln,li)=>txt('F2',7.2,cx+4,startY-li*9.5,ln,'1 1 1'));
+      cx+=widths[i];
+    });
+    const drawRow=(r,ry,isTot,alt)=>{
+      let rx=26;const rh=isTot?22:20;
+      const fill=isTot?'0.88 0.96 0.91':alt?'0.96 0.99 0.97':'1 1 1';
+      r.forEach((val,i)=>{
+        box(rx,ry,widths[i],rh,fill);
+        let s=String(val??'');
+        if(i===1&&s.length>22)s=s.slice(0,20)+'..';
+        const fs=8,font=isTot?'F2':'F1';
+        if(i>=2){
+          const tw=pdfTextWidth(s,fs);
+          txt(font,fs,Math.max(rx+3,rx+widths[i]-4-tw),ry+6.5,s);
+        }else{
+          txt(font,fs,rx+4,ry+6.5,s);
+        }
+        rx+=widths[i];
+      });
+    };
+    slice.forEach((r,idx)=>drawRow(r,448-idx*20,false,idx%2===1));
+    if(p===totalPages-1)drawRow(totals,448-slice.length*20-2,true,false);
+    streams.push(cmds.join('\n'));
+  }
+  downloadBlob('PF_Calculation_'+c.month+'.pdf',buildSimplePdf(streams),'application/pdf');
+}
 function downloadESIC(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}if(!window.XLSX){alert('Excel library did not load.');return}let rows=[ESIC_HEADERS,...calculated.filter(x=>x.esic&&x.esiCovered).map(x=>[x.esic,x.name.replace(/[^A-Za-z ]/g,' ').replace(/\s+/g,' ').trim(),x.paid,x.esiW,x.paid===0?x.reason:0,x.paid===0&&NEED_DATE.includes(x.reason)?x.lwd.replace(/-/g,'/'):''])];let wb=XLSX.utils.book_new();let ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:28},{wch:25},{wch:18},{wch:60},{wch:25}];XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,'ESIC_Monthly_Upload_'+getConfig().month+'.xlsx')}
 function downloadReport(){if(!window.XLSX){alert('Excel library did not load.');return}let H=['Employee ID','ESIC IP','UAN','Employee Name','DOJ','Paid Days','OT Hours','NCP Days (calculated)','PF Refunds (default 0)','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI contribution estimate','Employee PF','Employer EPS','Employer EPF','ESIC Covered','ESIC Wages','ESIC Employee','ESIC Employer'];let data=calculated.map(x=>[x.id,x.esic,x.uan,x.name,x.doj,x.paid,x.ot,x.ncp,x.refund,x.base,x.ot,x.gross,x.epf,x.eps,x.edli,x.edliContribution,x.ee,x.epsShare,x.er,x.esiCovered?'Yes':'No',x.esiW,x.esiEE,x.esiER]);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H,...data]),'Calculation Report');XLSX.writeFile(wb,'PF_ESIC_Calculation_Report_'+getConfig().month+'.xlsx')}
 function clearData(){employees=[];calculated=[];$('uploadFile').value='';$('review').classList.add('hidden');setStatus('Data cleared from this page.','info')}
