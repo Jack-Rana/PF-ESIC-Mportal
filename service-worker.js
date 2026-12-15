@@ -1,4 +1,4 @@
-const CACHE_NAME = "pf-esic-hrms-v1";
+const CACHE_NAME = "pf-esic-hrms-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
