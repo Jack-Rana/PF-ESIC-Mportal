@@ -256,6 +256,31 @@ h3{font-size:14px;margin:0 0 8px;color:var(--ink)}
 .float-chip.c1{top:10px;left:4px;animation:floatGentle 4.6s ease-in-out infinite}
 .float-chip.c2{bottom:12px;right:4px;animation:floatGentle 5.1s ease-in-out infinite;animation-delay:.9s}
 
+.mode-strip{
+  margin-top:16px;padding:12px 14px;border-radius:16px;
+  background:rgba(246,253,248,.88);border:1px solid rgba(44,138,88,.18);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.mode-title{font-size:12.5px;font-weight:800;color:var(--green-dark)}
+.mode-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1 1 420px}
+.mode-btn{
+  text-align:left;padding:10px 13px;border-radius:13px;
+  background:#fff;color:var(--ink);border:1.5px solid rgba(44,138,88,.22);
+  box-shadow:none;display:flex;flex-direction:column;gap:2px;
+}
+.mode-btn strong{font-size:13px;color:var(--ink)}
+.mode-btn span{font-size:11.5px;font-weight:600;color:var(--muted)}
+.mode-btn.active{
+  background:linear-gradient(135deg,#e1f7ea,#ffffff);
+  border-color:var(--green);box-shadow:0 6px 16px rgba(33,140,88,.13);
+}
+.mode-btn.active strong{color:var(--green-dark)}
+.tablewrap tr.row-err td{background:#fff1f2;color:#991b1b;font-weight:600}
+.tablewrap tr.row-warn td{background:#fef3c7;color:#92400e;font-weight:600}
+.tag-err{color:#991b1b;font-weight:800}
+.tag-warn{color:#92400e;font-weight:800}
+.tag-ok{color:#166534;font-weight:700}
+
 /* Module cards */
 .homegrid,.stats,.grid{display:grid;gap:14px}
 .homegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -458,6 +483,7 @@ a.portal-btn.ghost:hover{background:#dcf3e5;box-shadow:0 4px 12px rgba(33,140,88
   header{padding:14px 16px}
   .hero-card{padding:20px 16px}
   .hero-title{font-size:21px}
+  .mode-pills{grid-template-columns:1fr}
   .homegrid{grid-template-columns:minmax(0,1fr)}
   .grid{grid-template-columns:1fr 1fr}
   .card{padding:15px}
@@ -597,7 +623,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
       </div>
     </div>
 
-    <div class="homegrid" style="margin-top:20px">
+    <div class="mode-strip">
+      <span class="mode-title">✦ Calculation Rule Mode:</span>
+      <div class="mode-pills" role="group" aria-label="Calculation Rule Mode">
+        <button type="button" id="homeRuleRegular" class="mode-btn active" onclick="setGlobalRule('regular')">
+          <strong>Regular Rule (Statutory Caps)</strong>
+          <span>EPF capped ₹25,000 · ESIC capped ₹21,000 · Paid Days ≤ Month Days</span>
+        </button>
+        <button type="button" id="homeRuleVoluntary" class="mode-btn" onclick="setGlobalRule('voluntary')">
+          <strong>Voluntary EPF / Unrestricted</strong>
+          <span>No PF ₹3,000/₹25k cap · No ₹21k ESIC cap · Any Paid Days (NCP = 0)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="homegrid" style="margin-top:14px">
       <button class="module pf" onclick="showModule('pf')">
         <span class="module-main">
           <span class="symbol-wrap" aria-hidden="true">
@@ -769,6 +809,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
   <div class="card">
     <h2>1. Wage period and calculation settings</h2>
     <div class="grid">
+      <div class="field">
+        <label for="pfMode">PF calculation rule</label>
+        <select id="pfMode">
+          <option value="regular">Regular Rule (₹25,000 EPF cap)</option>
+          <option value="voluntary">Voluntary EPF (No cap · Any Paid Days)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="esiMode">ESIC calculation rule</label>
+        <select id="esiMode">
+          <option value="regular">Regular Rule (₹21,000 ceiling)</option>
+          <option value="voluntary">Unrestricted (No ₹21,000 cap · Highlight)</option>
+        </select>
+      </div>
       <div class="field"><label for="wageMonth">Wage month *</label><input id="wageMonth" type="month"></div>
       <div class="field"><label for="dailyRate">Daily wage rate (₹)</label><input id="dailyRate" type="number" min="0" step=".01" value="597"></div>
       <div class="field"><label for="otDivisor">OT divisor (hours/day)</label><input id="otDivisor" type="number" min="1" step=".1" value="8"></div>
@@ -782,7 +836,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
       <div class="field"><label for="esiEeRate">ESIC employee rate (%)</label><input id="esiEeRate" type="number" min="0" step=".01" value="0.75"></div>
       <div class="field"><label for="esiErRate">ESIC employer rate (%)</label><input id="esiErRate" type="number" min="0" step=".01" value="3.25"></div>
     </div>
-    <div class="notice info">Wage logic: Basic calculated wages = Paid Days × Daily Rate. OT amount = (Daily Rate ÷ OT Divisor) × OT Hours. A Gross Wages Override can replace the calculated basic wages. OT is added to gross wages. PF wage components and ESIC coverage must be checked against the applicable statutory definition.</div>
+    <div class="notice info" id="ruleNotice">Wage logic: Basic calculated wages = Paid Days × Daily Rate. OT amount = (Daily Rate ÷ OT Divisor) × OT Hours. Gross Wages = Basic + OT. In Voluntary / Unrestricted mode, Paid Days can exceed month days (NCP Days = 0), EPF has no ₹25,000/₹3,000 cap, ESIC has no ₹21,000 cutoff, and excess amounts/days are highlighted.</div>
   </div>
   <div class="card">
     <h2>2. Employee template and upload</h2>
@@ -821,10 +875,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
       </div>
       <div class="export-group">
         <span class="export-label">Report:</span>
-        <button class="secondary" onclick="downloadReport()">Full calculation report</button>
+        <button id="downloadReport" class="secondary" onclick="downloadReport()" disabled>Full calculation report</button>
       </div>
     </div>
-    <p class="hint">PF PDF/Excel and ESIC PDF/Excel include all rows with error rows highlighted in red and error details shown. ESIC ignores PF-only errors (such as UAN or EPS flag). Portal uploads (PF Text ECR and ESIC upload Excel) require zero applicable errors.</p>
+    <p class="hint">PDF, Excel, ESIC upload Excel, and Full calculation report can be downloaded even when errors exist (error rows are highlighted in red). ESIC ignores PF-only errors (such as UAN or EPS flag). Only Text (ECR TXT) requires zero PF validation errors before downloading.</p>
   </div>
 </section>
 <footer class="glass-footer-wrap">
@@ -906,7 +960,19 @@ function ceilRupee(v){return Math.ceil((Number(v)||0)-1e-10)}
 function fmt(v){return '₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:0})}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function monthDays(){let m=$('wageMonth').value;if(!m)return 31;let [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()}
-function getConfig(){return {month:$('wageMonth').value,rate:num($('dailyRate').value)||0,otDiv:num($('otDivisor').value)||0,pfCap:num($('pfCeiling').value)||0,epsCap:num($('epsCeiling').value)||0,edliCap:num($('edliCeiling').value)||0,eeRate:num($('eeRate').value)||0,epsRate:num($('epsRate').value)||0,edliRate:num($('edliRate').value)||0,esiCap:num($('esiCeiling').value)||0,esiEe:num($('esiEeRate').value)||0,esiEr:num($('esiErRate').value)||0}}
+function getConfig(){return {pfMode:$('pfMode').value,esiMode:$('esiMode').value,month:$('wageMonth').value,rate:num($('dailyRate').value)||0,otDiv:num($('otDivisor').value)||0,pfCap:num($('pfCeiling').value)||0,epsCap:num($('epsCeiling').value)||0,edliCap:num($('edliCeiling').value)||0,eeRate:num($('eeRate').value)||0,epsRate:num($('epsRate').value)||0,edliRate:num($('edliRate').value)||0,esiCap:num($('esiCeiling').value)||0,esiEe:num($('esiEeRate').value)||0,esiEr:num($('esiErRate').value)||0}}
+function syncModeUI(){
+  const pf=$('pfMode').value,esi=$('esiMode').value;
+  $('homeRuleRegular').classList.toggle('active',pf==='regular'&&esi==='regular');
+  $('homeRuleVoluntary').classList.toggle('active',pf==='voluntary'&&esi==='voluntary');
+  const cap=$('pfCeiling');
+  if(cap){cap.style.opacity=pf==='voluntary'?'.62':'1';cap.title=pf==='voluntary'?'Bypassed in Voluntary EPF mode':'';}
+}
+function setGlobalRule(mode){
+  $('pfMode').value=mode;$('esiMode').value=mode;
+  syncModeUI();
+  if(employees.length)render();
+}
 
 function getEligibleCalendarDays(e,c){if(!c.month||!validDate(e.doj))return null;let [y,mo]=c.month.split('-').map(Number);let monthStart=new Date(y,mo-1,1);let monthEnd=new Date(y,mo,0);let [dd,mm,yyyy]=e.doj.split('-').map(Number);let doj=new Date(yyyy,mm-1,dd);let start=doj>monthStart?doj:monthStart;if(start>monthEnd)return 0;return Math.floor((monthEnd-start)/86400000)+1}
 function getNcpDays(e,c){let eligible=getEligibleCalendarDays(e,c);if(eligible===null||!Number.isInteger(e.paid)||e.paid<0)return null;return Math.max(0,eligible-e.paid)}
@@ -916,17 +982,20 @@ function validDate(s){let m=String(s||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);if(
 function toEmployee(r,idx){return {row:idx+2,flag:0,id:String(r[0]??'').trim(),esic:String(r[1]??'').trim().replace(/\.0$/,''),uan:String(r[2]??'').trim().replace(/\.0$/,''),name:String(r[3]??'').trim(),doj:dateNorm(r[4]),paid:num(r[5]),ot:num(r[6])??0,fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}}
 function downloadTemplate(){if(!window.XLSX){alert('Excel library did not load. Connect to the internet and refresh this file.');return}let wb=XLSX.utils.book_new();let sample=['EMP001','1234567890','100000000000','SAMPLE EMPLOYEE','13/11/2026',10,0];let ws=XLSX.utils.aoa_to_sheet([INPUT_HEADERS,sample]);ws['!cols']=[{wch:18},{wch:18},{wch:18},{wch:28},{wch:18},{wch:14},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,'Employee Input');let guide=[['Field','Instruction'],['Helper ID','Unique employee/helper identifier. Duplicates are not allowed.'],['ESIC IP Number','10-digit ESIC IP number. Must be unique when provided.'],['UAN','12-digit UAN. Must be unique.'],['Employee Name','Enter the employee name.'],['DOJ','Date of joining in DD/MM/YYYY format.'],['Paid Days','Enter the number of paid days for the selected wage month.'],['Over Time','Enter total overtime hours for the selected wage month.'],['NCP Days','Calculated automatically using selected month end, DOJ and Paid Days.'],['Zero paid days','ESIC reason code defaults to 0 (Without Reason). If another reason applies, verify/update the ESIC upload sheet before filing.'],['Sample row','Delete the sample row before processing real employee data.']];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),'Instructions');XLSX.writeFile(wb,'PF_ESIC_HRMS_Input_Template.xlsx')}
 async function uploadData(){let f=$('uploadFile').files[0];if(!f){setStatus('Select an Excel or CSV file first.','error');return}if(!window.XLSX){setStatus('Excel reader did not load. Check internet connection and refresh.','error');return}try{let data=await f.arrayBuffer(),wb=XLSX.read(data,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});let headerAt=a.findIndex(r=>{let z=r.map(v=>String(v??'').trim().toLowerCase());return z.includes('helper id')&&z.includes('esic ip number')&&z.includes('uan')&&z.includes('employee name')&&z.some(v=>v.includes('doj'))&&z.some(v=>v.includes('paid days'))});if(headerAt>=0){let h=a[headerAt].map(v=>String(v??'').trim().toLowerCase());let ix={id:h.indexOf('helper id'),esic:h.indexOf('esic ip number'),uan:h.indexOf('uan'),name:h.indexOf('employee name'),doj:h.findIndex(v=>v.includes('doj')),paid:h.findIndex(v=>v.includes('paid days')),ot:h.findIndex(v=>v.includes('over time')||v==='overtime')};employees=a.slice(headerAt+1).filter(r=>r.some(v=>String(v??'').trim()!=='')&&!String(r[ix.id]??'').toUpperCase().includes('SAMPLE')).map((r,i)=>({row:headerAt+i+2,flag:0,id:String(r[ix.id]??'').trim(),esic:String(r[ix.esic]??'').trim().replace(/\.0$/,''),uan:String(r[ix.uan]??'').trim().replace(/\.0$/,''),name:String(r[ix.name]??'').trim(),doj:dateNorm(r[ix.doj]),paid:num(r[ix.paid]),ot:num(r[ix.ot])??0,fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}));}
-else {let legacyAt=a.findIndex(r=>{let z=r.map(v=>String(v??'').trim().toLowerCase());return z.includes('id')&&z.includes('esic')&&z.includes('uan')&&z.includes('name')&&z.includes('doj')&&z.some(v=>v.includes('paid days'))});if(legacyAt<0)throw Error('Headings not found. Use the seven-column HRMS input template or a supported legacy payroll workbook.');let h=a[legacyAt].map(v=>String(v??'').trim().toLowerCase());let ix={flag:h.indexOf('helper'),id:h.indexOf('id'),esic:h.indexOf('esic'),uan:h.indexOf('uan'),name:h.indexOf('name'),doj:h.indexOf('doj'),paid:h.findIndex(v=>v.includes('paid days')),ot:h.findIndex(v=>v.includes('over time')||v==='overtime')};employees=a.slice(legacyAt+1).filter(r=>[ix.id,ix.uan,ix.name].some(k=>k>=0&&String(r[k]??'').trim()!=='')).map((r,i)=>({row:legacyAt+i+2,flag:0,id:String(r[ix.id]??'').trim(),esic:String(r[ix.esic]??'').trim().replace(/\.0$/,''),uan:String(r[ix.uan]??'').trim().replace(/\.0$/,''),name:String(r[ix.name]??'').trim(),doj:dateNorm(r[ix.doj]),paid:num(r[ix.paid]),ot:ix.ot<0?0:(num(r[ix.ot])??0),fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}));}
+else {let legacyAt=a.findIndex(r=>{let z=r.map(v=>String(v??'').trim().toLowerCase());return z.includes('id')&&z.includes('esic')&&z.includes('uan')&&z.includes('name')&&z.includes('doj')&&z.some(v=>v.includes('paid days'))});if(legacyAt<0)throw Error('Headings not found. Use the seven-column HRMS input template or a supported legacy payroll workbook.');let h=a[legacyAt].map(v=>String(v??'').trim().toLowerCase());let ix={flag:h.indexOf('helper'),id:h.indexOf('id'),esic:h.indexOf('esic'),uan:h.indexOf('uan'),name:h.indexOf('name'),doj:h.indexOf('doj'),paid:h.findIndex(v=>v.includes('paid days')),ot:h.findIndex(v=>v.includes('over time')||v==='overtime')};employees=a.slice(legacyAt+1).filter(r=>[ix.id,ix.uan,ix.name].some(k=>k>=0&&String(r[k]??'').trim()!=='')).map((r,i)=>({row:legacyAt+i+2,flag:ix.flag>=0?(num(r[ix.flag])||0):0,id:String(r[ix.id]??'').trim(),esic:String(r[ix.esic]??'').trim().replace(/\.0$/,''),uan:String(r[ix.uan]??'').trim().replace(/\.0$/,''),name:String(r[ix.name]??'').trim(),doj:dateNorm(r[ix.doj]),paid:num(r[ix.paid]),ot:ix.ot<0?0:(num(r[ix.ot])??0),fixed:null,grossOverride:null,ncp:null,refund:0,reason:0,lwd:'',esiStatus:''}));}
 if(!employees.length)throw Error('No employee rows found.');setStatus(`Loaded ${employees.length} employee record(s). NCP Days will be calculated automatically from DOJ and the selected wage month.`, 'ok');render()}catch(e){employees=[];calculated=[];render();setStatus('Upload failed: '+e.message,'error')}}
 function setStatus(t,cls){$('uploadStatus').className='notice '+cls;$('uploadStatus').textContent=t}
-function calculate(e,c){let ncp=getNcpDays(e,c);let base=e.grossOverride!==null?e.grossOverride:(e.paid??0)*c.rate;let ot=(c.otDiv>0?c.rate/c.otDiv*e.ot:0);let gross=round(base+ot);let epf=Math.min(Math.max(0,base),c.pfCap);let eps=e.flag===1?0:Math.min(epf,c.epsCap);let edli=Math.min(epf,c.edliCap);let ee=round(epf*c.eeRate/100);let epsShare=round(eps*c.epsRate/100);let er=ee-epsShare;let fixed=e.fixed!==null?e.fixed:(c.rate*26);let status=e.esiStatus==='Y'?true:e.esiStatus==='N'?false:fixed<=c.esiCap;let esiW=status?gross:0;let esiEE=status?ceilRupee(esiW*c.esiEe/100):0;let esiER=status?ceilRupee(esiW*c.esiEr/100):0;let edliContribution=round(edli*c.edliRate/100);return {...e,ncp,base,ot,gross,epf,eps,edli,edliContribution,ee,epsShare,er,fixed,esiCovered:status,esiW,esiEE,esiER}}
+function calculate(e,c){let ncp=getNcpDays(e,c);let base=e.grossOverride!==null?round(e.grossOverride):round((e.paid??0)*c.rate);let ot=round(c.otDiv>0?c.rate/c.otDiv*e.ot:0);let gross=round(base+ot);let wagePf=c.pfMode==='voluntary'?Math.max(0,base):gross;let epf=c.pfMode==='voluntary'?Math.max(0,base):Math.min(Math.max(0,base),c.pfCap);let eps=e.flag===1?0:Math.min(epf,c.epsCap);let edli=c.pfMode==='voluntary'?epf:Math.min(epf,c.edliCap);let ee=round(epf*c.eeRate/100);let epsShare=round(eps*c.epsRate/100);let er=ee-epsShare;let fixed=e.fixed!==null?e.fixed:round(c.rate*26);let status=e.esiStatus==='Y'?true:e.esiStatus==='N'?false:(c.esiMode==='voluntary'?true:fixed<=c.esiCap);let esiPaidDays=(e.paid!==null&&Number.isInteger(e.paid)&&e.paid>=0)?Math.min(e.paid,30):e.paid;let esiW=status?gross:0;let esiEE=status?ceilRupee(esiW*c.esiEe/100):0;let esiER=status?ceilRupee(esiW*c.esiEr/100):0;let edliContribution=round(edli*c.edliRate/100);return {...e,ncp,base,ot,gross,wagePf,epf,eps,edli,edliContribution,ee,epsShare,er,fixed,esiCovered:status,esiPaidDays,esiW,esiEE,esiER}}
 function validate(c){
-  let errors=[],warnings=[],globalErrors=[],esicErrors=[],rowErrors=calculated.map(()=>[]),esicRowErrors=calculated.map(()=>[]),ids=new Set(),uans=new Set(),ips=new Set(),days=monthDays();
+  let errors=[],warnings=[],esicWarnings=[],globalErrors=[],esicErrors=[],rowErrors=calculated.map(()=>[]),esicRowErrors=calculated.map(()=>[]),rowWarnings=calculated.map(()=>[]),esicRowWarnings=calculated.map(()=>[]),esicRowRedWarns=calculated.map(()=>[]),ids=new Set(),uans=new Set(),ips=new Set(),days=monthDays();
   const addG=msg=>{errors.push(msg);globalErrors.push(msg);esicErrors.push(msg)};
   const addR=(idx,tag,msg,scope='both')=>{
-    errors.push(tag+': '+msg);
-    rowErrors[idx].push(msg);
+    if(scope!=='esic'){errors.push(tag+': '+msg);rowErrors[idx].push(msg);}
     if(scope!=='pf'){esicErrors.push(tag+': '+msg);esicRowErrors[idx].push(msg);}
+  };
+  const addW=(idx,tag,msg,scope='both',isRed=false)=>{
+    if(scope!=='esic'){warnings.push(tag+': '+msg);rowWarnings[idx].push(msg);}
+    if(scope!=='pf'){esicWarnings.push(tag+': '+msg);if(isRed)esicRowRedWarns[idx].push(msg);else esicRowWarnings[idx].push(msg);}
   };
   if(!c.month)addG('Select wage month.');
   if(c.rate<=0||c.otDiv<=0)addG('Daily rate and OT divisor must be greater than zero.');
@@ -939,7 +1008,13 @@ function validate(c){
     if(x.name.includes('#~#')||/[\r\n]/.test(x.name))addR(idx,tag,'Employee name contains a prohibited delimiter or line break.');
     if(!validDate(x.doj))addR(idx,tag,'DOJ is required in DD/MM/YYYY format.');
     let eligibleDays=getEligibleCalendarDays(x,c);
-    if(x.paid===null||!Number.isInteger(x.paid)||x.paid<0||eligibleDays===null||x.paid>eligibleDays)addR(idx,tag,'Paid Days must be a whole number within the employee calendar period from DOJ to month end ('+(eligibleDays===null?'check DOJ':eligibleDays)+' eligible days).');
+    if(x.paid===null||!Number.isInteger(x.paid)||x.paid<0||eligibleDays===null){
+      addR(idx,tag,'Paid Days must be a whole number within the employee calendar period from DOJ to month end ('+(eligibleDays===null?'check DOJ':eligibleDays)+' eligible days).');
+    }else if(x.paid>eligibleDays){
+      if(c.pfMode==='voluntary')addW(idx,tag,`Paid Days (${x.paid}) crosses month eligible days (${eligibleDays}); NCP = 0 (Voluntary mode).`,'pf');
+      else addR(idx,tag,`Paid Days must be a whole number within the employee calendar period from DOJ to month end (${eligibleDays} eligible days).`,'pf');
+      if(c.esiMode!=='voluntary')addR(idx,tag,`Paid Days must be a whole number within the employee calendar period from DOJ to month end (${eligibleDays} eligible days).`,'esic');
+    }
     if(![0,1].includes(x.flag))addR(idx,tag,'EPS Exclusion Flag must be 0 or 1.','pf');
     if(x.ot<0||x.refund<0)addR(idx,tag,'OT and Refunds cannot be negative.',x.ot<0?'both':'pf');
     if(x.grossOverride!==null&&x.grossOverride<0)addR(idx,tag,'Gross Wages Override cannot be negative.');
@@ -953,14 +1028,38 @@ function validate(c){
       if(NO_DATE.includes(x.reason)&&x.lwd)addR(idx,tag,'Last Working Day must be blank for reason code '+x.reason+'.','esic');
       if(x.reason===4&&!['04','10'].includes(c.month.slice(5,7)))addR(idx,tag,'Out of Coverage (code 4) is permitted only for April or October in the supplied template.','esic');
     }else if(x.lwd)addR(idx,tag,'Last Working Day must be blank when paid days are greater than zero.','esic');
-    if(x.esiStatus!=='Y'&&x.esiStatus!=='N'&&x.fixed===null)warnings.push(tag+': ESIC coverage is estimated from Daily Rate × 26; confirm contribution-period continuity.');
+    if(c.pfMode==='voluntary'&&x.epf>c.pfCap)addW(idx,tag,`Voluntary EPF wage (₹${x.epf}) exceeds ₹${c.pfCap} cap (unrestricted).`,'pf');
+    if(c.esiMode==='voluntary'&&x.esiCovered&&x.fixed>c.esiCap)addW(idx,tag,`Fixed Wage (₹${x.fixed}) exceeds ₹${c.esiCap} cap (calculated in Unrestricted mode).`,'esic',true);
+    if(x.esiStatus!=='Y'&&x.esiStatus!=='N'&&x.fixed===null&&c.esiMode!=='voluntary')esicWarnings.push(tag+': ESIC coverage is estimated from Daily Rate × 26; confirm contribution-period continuity.');
     if(x.flag===1)warnings.push(tag+': EPS is excluded by manual flag. Verify membership eligibility before filing.');
-    if(x.ncp!==null&&x.paid+x.ncp>days)warnings.push(tag+': Paid Days + NCP Days exceed calendar days; verify attendance basis.');
+    if(x.ncp!==null&&x.paid+x.ncp>days&&c.pfMode!=='voluntary'&&c.esiMode!=='voluntary'){const m=tag+': Paid Days + NCP Days exceed calendar days; verify attendance basis.';warnings.push(m);esicWarnings.push(m);}
   });
-  return {errors,warnings,rowErrors,globalErrors,esicErrors,esicRowErrors};
+  return {errors,warnings,esicWarnings,rowErrors,globalErrors,esicErrors,esicRowErrors,rowWarnings,esicRowWarnings,esicRowRedWarns};
 }
 function editEmployee(i,k,v){employees[i][k]=v===''?null:Number(v);render()}
-function render(){let c=getConfig();calculated=employees.map(e=>calculate(e,c));let v=validate(c);$('review').classList.toggle('hidden',!employees.length);if(!employees.length)return;$('recordCount').textContent=employees.length+' employees';$('sEmployees').textContent=employees.length;$('sPF').textContent=fmt(sum('ee')+sum('er')+sum('epsShare'));$('sESIC').textContent=calculated.filter(x=>x.esiCovered).length;$('sESICAmt').textContent=fmt(sum('esiEE')+sum('esiER'));let activeErrs=activeModule==='esi'?v.esicErrors:v.errors;let box=$('validation');box.className='notice '+(activeErrs.length?'error':v.warnings.length?'warn':'ok');box.textContent=activeErrs.length?`Download blocked: ${activeErrs.length} error(s). ${activeErrs.slice(0,8).join(' | ')}`:v.warnings.length?`No blocking errors. ${v.warnings.length} warning(s): ${v.warnings.slice(0,8).join(' | ')}`:'Validation passed. Review employee values before downloading.';$('downloadECR').disabled=v.errors.length>0;$('downloadPFPDF').disabled=!employees.length;$('downloadPFExcel').disabled=!employees.length;$('downloadESI').disabled=v.esicErrors.length>0||!calculated.some(x=>x.esic);$('downloadESICPDF').disabled=!employees.length;$('downloadESICExcel').disabled=!employees.length;let th=['Helper ID','UAN','ESIC IP','Employee Name','DOJ','Paid Days','NCP Days (calculated)','OT Hours','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI estimate','EE PF','EPS Share','ER PF','ESIC Covered','ESIC Wages','ESIC EE','ESIC ER'];$('resultTable').querySelector('thead').innerHTML='<tr>'+th.map(t=>'<th>'+t+'</th>').join('')+'</tr>';$('resultTable').querySelector('tbody').innerHTML=calculated.map((x,i)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.uan)}</td><td>${esc(x.esic)}</td><td>${esc(x.name)}</td><td>${esc(x.doj)}</td><td>${x.paid??''}</td><td>${x.ncp??''}</td><td>${x.ot??0}</td><td class="num">${fmt(x.base)}</td><td class="num">${fmt(x.ot)}</td><td class="num">${fmt(x.gross)}</td><td class="num">${fmt(x.epf)}</td><td class="num">${fmt(x.eps)}</td><td class="num">${fmt(x.edli)}</td><td class="num">${fmt(x.edliContribution)}</td><td class="num">${fmt(x.ee)}</td><td class="num">${fmt(x.epsShare)}</td><td class="num">${fmt(x.er)}</td><td>${x.esiCovered?'Yes':'No'}</td><td class="num">${fmt(x.esiW)}</td><td class="num">${fmt(x.esiEE)}</td><td class="num">${fmt(x.esiER)}</td></tr>`).join('')}
+function render(){
+  syncModeUI();
+  let c=getConfig();calculated=employees.map(e=>calculate(e,c));let v=validate(c);$('review').classList.toggle('hidden',!employees.length);if(!employees.length)return;
+  $('recordCount').textContent=employees.length+' employees';$('sEmployees').textContent=employees.length;$('sPF').textContent=fmt(sum('ee')+sum('er')+sum('epsShare'));$('sESIC').textContent=calculated.filter(x=>x.esiCovered).length;$('sESICAmt').textContent=fmt(sum('esiEE')+sum('esiER'));
+  let activeErrs=activeModule==='esi'?v.esicErrors:v.errors;
+  let activeWarns=activeModule==='esi'?v.esicWarnings:v.warnings;
+  let activeRowErrs=activeModule==='esi'?v.esicRowErrors:v.rowErrors;
+  let activeRowWarns=activeModule==='esi'?v.esicRowWarnings:v.rowWarnings;
+  let activeRedWarns=activeModule==='esi'?v.esicRowRedWarns:calculated.map(()=>[]);
+  let hlCount=activeRowWarns.filter((w,i)=>w.length||(activeRedWarns[i]&&activeRedWarns[i].length)).length;
+  let box=$('validation');box.className='notice '+(activeErrs.length?'error':(activeWarns.length||hlCount)?'warn':'ok');
+  box.textContent=activeErrs.length?(activeModule==='esi'?`Errors highlighted (${activeErrs.length}): Excel & PDF downloads allowed (error rows highlighted)${v.errors.length?' — Text (ECR TXT) allowed only after clearing PF errors':''}. ${activeErrs.slice(0,8).join(' | ')}`:`Text (ECR TXT) blocked until ${activeErrs.length} error(s) cleared — PDF & Excel downloads allowed (error rows highlighted). ${activeErrs.slice(0,8).join(' | ')}`):(activeWarns.length||hlCount)?`No blocking errors. ${hlCount?hlCount+' highlighted row(s). ':''}${activeWarns.length} note(s): ${activeWarns.slice(0,8).join(' | ')}`:'Validation passed. Review employee values before downloading.';
+  const hasEsicUploadRows=esicUploadEntries(v).length>0;
+  $('downloadECR').disabled=v.errors.length>0;$('downloadPFPDF').disabled=!employees.length;$('downloadPFExcel').disabled=!employees.length;$('downloadESI').disabled=!employees.length||!hasEsicUploadRows;$('downloadESICPDF').disabled=!employees.length;$('downloadESICExcel').disabled=!employees.length;$('downloadReport').disabled=!employees.length;
+  let th=['Helper ID','UAN','ESIC IP','Employee Name','DOJ','Paid Days','NCP Days (calculated)','OT Hours','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI estimate','EE PF','EPS Share','ER PF','ESIC Covered','ESIC Wages','ESIC EE','ESIC ER','Status / Highlight'];
+  $('resultTable').querySelector('thead').innerHTML='<tr>'+th.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+  $('resultTable').querySelector('tbody').innerHTML=calculated.map((x,i)=>{
+    const re=activeRowErrs[i]||[],rrw=activeRedWarns[i]||[],rw=activeRowWarns[i]||[];
+    const cls=(re.length||rrw.length)?'row-err':rw.length?'row-warn':'';
+    const stHtml=re.length?`<span class="tag-err">ERROR: ${esc(re.join('; '))}</span>`:rrw.length?`<span class="tag-err">HIGHLIGHT (&gt;₹21k): ${esc(rrw.join('; '))}</span>`:rw.length?`<span class="tag-warn">HIGHLIGHT: ${esc(rw.join('; '))}</span>`:'<span class="tag-ok">OK</span>';
+    return `<tr class="${cls}"><td>${esc(x.id)}</td><td>${esc(x.uan)}</td><td>${esc(x.esic)}</td><td>${esc(x.name)}</td><td>${esc(x.doj)}</td><td>${x.paid??''}</td><td>${x.ncp??''}</td><td>${x.ot??0}</td><td class="num">${fmt(x.base)}</td><td class="num">${fmt(x.ot)}</td><td class="num">${fmt(x.gross)}</td><td class="num">${fmt(x.epf)}</td><td class="num">${fmt(x.eps)}</td><td class="num">${fmt(x.edli)}</td><td class="num">${fmt(x.edliContribution)}</td><td class="num">${fmt(x.ee)}</td><td class="num">${fmt(x.epsShare)}</td><td class="num">${fmt(x.er)}</td><td>${x.esiCovered?'Yes':'No'}</td><td class="num">${fmt(x.esiW)}</td><td class="num">${fmt(x.esiEE)}</td><td class="num">${fmt(x.esiER)}</td><td>${stHtml}</td></tr>`;
+  }).join('');
+}
 function sum(k){return calculated.reduce((s,x)=>s+(Number(x[k])||0),0)}
 function downloadBlob(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 const PF_CALC_COLS=['UAN Number','Associate Name','Wage PF','EPF Wages','EPS Wages','EDLI Wages','Total EPF Contribution Remitted','Total EPS Contribution Remitted','Total EPF-EPS Contribution Remitted','NCP Days','Refund','Status / Error'];
@@ -968,38 +1067,77 @@ const PF_CALC_TAGS=['take form input','take form input','Calculation - Auto','Ca
 const ESIC_CALC_COLS=['IP Number (10 Digits)','IP Name','Paid Days','Total Monthly Wages (ESIC Wages)','ESIC Covered','ESIC EE (0.75%)','ESIC ER (3.25%)','Reason Code','Last Working Day','Status / Error'];
 const ESIC_CALC_TAGS=['take form input','take form input','take form input','Calc - Auto','Calc - Auto','Calc - Auto','Calc - Auto','Zero Days','If Left','ESIC Check'];
 function safeNum(n){return n!==null&&n!==undefined&&Number.isFinite(Number(n))?Number(n):'-'}
-function pfCalcRows(){return calculated.map(x=>[x.uan,x.name,x.gross,x.epf,x.eps,x.edli,x.ee,x.epsShare,x.er,x.ncp,0])}
+function pfCalcRows(){return calculated.map(x=>[x.uan,x.name,x.wagePf,x.epf,x.eps,x.edli,x.ee,x.epsShare,x.er,x.ncp,0])}
 function pfCalcEntries(v){
   return calculated.map((x,i)=>{
-    const errs=v.rowErrors[i]||[];
-    const hasErr=errs.length>0;
+    const errs=v.rowErrors[i]||[],warns=v.rowWarnings[i]||[];
+    const hasErr=errs.length>0,hasWarn=!hasErr&&warns.length>0;
+    const status=hasErr?'ERROR: '+errs.join('; '):hasWarn?'HIGHLIGHT: '+warns.join('; '):'OK';
     return {
-      hasErr,
-      row:[x.uan||'-',x.name||'-',safeNum(x.gross),safeNum(x.epf),safeNum(x.eps),safeNum(x.edli),safeNum(x.ee),safeNum(x.epsShare),safeNum(x.er),safeNum(x.ncp),0,hasErr?'ERROR: '+errs.join('; '):'OK']
+      hasErr,hasWarn,
+      row:[x.uan||'-',x.name||'-',safeNum(x.wagePf),safeNum(x.epf),safeNum(x.eps),safeNum(x.edli),safeNum(x.ee),safeNum(x.epsShare),safeNum(x.er),safeNum(x.ncp),0,status]
     };
   });
 }
-function pfCalcTotals(errCount){
-  return ['Total',calculated.length+' employee(s)',sum('gross'),sum('epf'),sum('eps'),sum('edli'),sum('ee'),sum('epsShare'),sum('er'),sum('ncp'),0,errCount?`ERROR ROWS: ${errCount}`:'ALL OK'];
+function pfCalcTotals(errCount,warnCount){
+  const st=errCount?`ERROR ROWS: ${errCount}${warnCount?' | HIGHLIGHT: '+warnCount:''}`:warnCount?`HIGHLIGHT ROWS: ${warnCount}`:'ALL OK';
+  return ['Total',calculated.length+' employee(s)',sum('wagePf'),sum('epf'),sum('eps'),sum('edli'),sum('ee'),sum('epsShare'),sum('er'),sum('ncp'),0,st];
 }
 function esicCalcEntries(v){
   return calculated.map((x,i)=>{
-    const errs=v.esicRowErrors[i]||[];
-    const hasErr=errs.length>0;
+    const errs=v.esicRowErrors[i]||[],rWarns=v.esicRowRedWarns[i]||[],warns=v.esicRowWarnings[i]||[];
+    const hasErr=errs.length>0,hasRed=!hasErr&&rWarns.length>0,hasWarn=!hasErr&&!hasRed&&warns.length>0;
     const rc=x.paid===0?(x.reason??'-'):0;
     const lwd=x.paid===0&&NEED_DATE.includes(x.reason)&&x.lwd?x.lwd.replace(/-/g,'/'):'';
-    const status=hasErr?'ERROR: '+errs.join('; '):(x.esiCovered?'OK':'OK (Not Covered)');
+    const status=hasErr?'ERROR: '+errs.join('; '):hasRed?'HIGHLIGHT (>₹21k): '+rWarns.join('; '):hasWarn?'HIGHLIGHT: '+warns.join('; '):(x.esiCovered?'OK':'OK (Not Covered)');
     return {
-      hasErr,
-      row:[x.esic||'-',x.name||'-',safeNum(x.paid),safeNum(x.esiW),x.esiCovered?'Yes':'No',safeNum(x.esiEE),safeNum(x.esiER),rc,lwd,status]
+      hasErr:hasErr||hasRed,hasWarn,isRedWarn:hasRed,
+      row:[x.esic||'-',x.name||'-',safeNum(x.esiPaidDays),safeNum(x.esiW),x.esiCovered?'Yes':'No',safeNum(x.esiEE),safeNum(x.esiER),rc,lwd,status]
     };
   });
 }
-function esicCalcTotals(errCount){
+function esicCalcTotals(errCount,warnCount){
   const covCount=calculated.filter(x=>x.esiCovered).length;
-  return ['Total',calculated.length+' employee(s)',sum('paid'),sum('esiW'),covCount+' covered',sum('esiEE'),sum('esiER'),'-','-',errCount?`ERROR ROWS: ${errCount}`:'ALL OK'];
+  const st=errCount?`RED ROWS: ${errCount}${warnCount?' | HIGHLIGHT: '+warnCount:''}`:warnCount?`HIGHLIGHT ROWS: ${warnCount}`:'ALL OK';
+  return ['Total',calculated.length+' employee(s)',sum('esiPaidDays'),sum('esiW'),covCount+' covered',sum('esiEE'),sum('esiER'),'-','-',st];
 }
-function downloadECR(){let v=validate(getConfig());if(v.errors.length){alert('Correct validation errors first.');return}let lines=pfCalcRows().map(r=>r.join('#~#'));if(lines.some(l=>l.split('#~#').length!==11)){alert('ECR validation failed: each line must contain exactly 11 fields.');return}downloadBlob('PF_ECR_'+getConfig().month+'.txt',lines.join('\r\n')+'\r\n','text/plain;charset=utf-8')}
+function uniqueMsgs(list){return [...new Set(list.filter(Boolean))]}
+function esicUploadEntries(v){
+  const entries=[];
+  calculated.forEach((x,i)=>{
+    const errs=v.esicRowErrors[i]||[],rWarns=v.esicRowRedWarns[i]||[],warns=v.esicRowWarnings[i]||[];
+    if(!(x.esiCovered||(x.esic&&errs.length>0)))return;
+    const hasErr=errs.length>0||rWarns.length>0||v.globalErrors.length>0;
+    const hasWarn=!hasErr&&warns.length>0;
+    const paidVal=(x.esiPaidDays!==null&&x.esiPaidDays!==undefined&&Number.isFinite(Number(x.esiPaidDays)))?Number(x.esiPaidDays):'';
+    const rc=x.paid===0?(Number.isInteger(x.reason)?x.reason:(x.reason??'')):0;
+    const lwd=x.paid===0&&NEED_DATE.includes(x.reason)&&x.lwd?x.lwd.replace(/-/g,'/'):'';
+    entries.push({
+      hasErr,hasWarn,
+      row:[x.esic||'',x.name.replace(/[^A-Za-z ]/g,' ').replace(/\s+/g,' ').trim(),paidVal,Number.isFinite(x.esiW)?x.esiW:0,rc,lwd]
+    });
+  });
+  return entries;
+}
+function reportEntries(v){
+  return calculated.map((x,i)=>{
+    const errs=uniqueMsgs([...(v.rowErrors[i]||[]),...(v.esicRowErrors[i]||[])]);
+    const rWarns=v.esicRowRedWarns[i]||[];
+    const warns=uniqueMsgs([...(v.rowWarnings[i]||[]),...(v.esicRowWarnings[i]||[])]);
+    const hasErr=errs.length>0||rWarns.length>0,hasWarn=!hasErr&&warns.length>0;
+    const status=errs.length?`ERROR: ${errs.join('; ')}${rWarns.length?'; HIGHLIGHT (>₹21k): '+rWarns.join('; '):''}`:rWarns.length?'HIGHLIGHT (>₹21k): '+rWarns.join('; '):warns.length?'HIGHLIGHT: '+warns.join('; '):'OK';
+    return {
+      hasErr,hasWarn,
+      row:[x.id||'',x.esic||'',x.uan||'',x.name||'',x.doj||'',safeNum(x.paid),safeNum(x.ot),safeNum(x.ncp),safeNum(x.refund),safeNum(x.base),safeNum(x.ot),safeNum(x.gross),safeNum(x.epf),safeNum(x.eps),safeNum(x.edli),safeNum(x.edliContribution),safeNum(x.ee),safeNum(x.epsShare),safeNum(x.er),x.esiCovered?'Yes':'No',safeNum(x.esiW),safeNum(x.esiEE),safeNum(x.esiER),status]
+    };
+  });
+}
+function reportTotals(errCount,warnCount){
+  const covCount=calculated.filter(x=>x.esiCovered).length;
+  const st=errCount?`ERROR ROWS: ${errCount}${warnCount?' | HIGHLIGHT: '+warnCount:''}`:warnCount?`HIGHLIGHT ROWS: ${warnCount}`:'ALL OK';
+  return ['Total',calculated.length+' employee(s)','','','',sum('paid'),sum('ot'),sum('ncp'),sum('refund'),sum('base'),sum('ot'),sum('gross'),sum('epf'),sum('eps'),sum('edli'),sum('edliContribution'),sum('ee'),sum('epsShare'),sum('er'),covCount+' covered',sum('esiW'),sum('esiEE'),sum('esiER'),st];
+}
+function downloadECR(){let v=validate(getConfig());if(v.errors.length){alert('Clear all PF validation errors before downloading Text (ECR TXT).');return}let lines=pfCalcRows().map(r=>r.join('#~#'));if(lines.some(l=>l.split('#~#').length!==11)){alert('ECR validation failed: each line must contain exactly 11 fields.');return}downloadBlob('PF_ECR_'+(getConfig().month||'draft')+'.txt',lines.join('\r\n')+'\r\n','text/plain;charset=utf-8')}
 function crc32(bytes){
   let crc=-1;
   for(let i=0;i<bytes.length;i++){
@@ -1038,36 +1176,39 @@ function buildZipStore(files){
 function xmlEsc(v){return String(v??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function colLetter(n){let s='';while(n>0){let m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function buildStyledXlsx(opts){
-  const {sheetName,title,fileName,colWidths,tags,cols,entries,totals,numCols,globalErrors}=opts;
-  const errCount=entries.filter(e=>e.hasErr).length,lastCol=colLetter(cols.length),statusIdx=cols.length-1;
+  const {sheetName,title,fileName,colWidths,tags,cols,entries,totals,numCols,globalErrors=[],hasStatusCol=true,headerHeight=34}=opts;
+  const errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length,lastCol=colLetter(cols.length),statusIdx=hasStatusCol?cols.length-1:-1;
   const isNumCol=ci=>numCols.includes(ci);
   const cell=(r,col,val,style,numOk)=>{
     const ref=colLetter(col+1)+r;
     if(numOk&&typeof val==='number'&&Number.isFinite(val))return `<c r="${ref}" s="${style}"><v>${val}</v></c>`;
     return `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${xmlEsc(val)}</t></is></c>`;
   };
-  let rowNum=1,sheetRows=[],merges=[`A1:${lastCol}1`];
+  let rowNum=1,sheetRows=[],merges=[];
   const addRow=(vals,styleFn,ht)=>{
     const r=rowNum++;
     const cells=vals.map((val,ci)=>cell(r,ci,val,styleFn(ci,val),isNumCol(ci))).join('');
     sheetRows.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:''}>${cells}</row>`);
   };
-  addRow([title,...Array(cols.length-1).fill('')],()=>1,26);
+  if(title){
+    merges.push(`A${rowNum}:${lastCol}${rowNum}`);
+    addRow([title,...Array(cols.length-1).fill('')],()=>1,26);
+  }
   if(globalErrors.length){
     merges.push(`A${rowNum}:${lastCol}${rowNum}`);
     addRow(['Settings Error: '+globalErrors.join(' '),...Array(cols.length-1).fill('')],()=>11,22);
   }
-  addRow(tags,()=>2,18);
-  addRow(cols,()=>3,34);
+  if(tags)addRow(tags,()=>2,18);
+  addRow(cols,()=>3,headerHeight);
   entries.forEach(e=>{
-    const ht=e.hasErr?Math.max(22,Math.ceil(String(e.row[statusIdx]).length/44)*14+8):20;
-    addRow(e.row,(ci)=>e.hasErr?(isNumCol(ci)?7:6):(ci===statusIdx?8:isNumCol(ci)?5:4),ht);
+    const ht=(hasStatusCol&&(e.hasErr||e.hasWarn))?Math.max(22,Math.ceil(String(e.row[statusIdx]).length/44)*14+8):20;
+    addRow(e.row,(ci)=>e.hasErr?(isNumCol(ci)?7:6):e.hasWarn?(isNumCol(ci)?13:12):(ci===statusIdx?8:isNumCol(ci)?5:4),ht);
   });
-  addRow(totals,(ci)=>ci===statusIdx?(errCount?6:8):(isNumCol(ci)?10:9),22);
+  if(totals)addRow(totals,(ci)=>ci===statusIdx?(errCount?6:warnCount?12:8):(isNumCol(ci)?10:9),22);
   const colsXml=colWidths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
-  const mergesXml=`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`;
+  const mergesXml=merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
   const sheetXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${colsXml}</cols><sheetData>${sheetRows.join('')}</sheetData>${mergesXml}</worksheet>`;
-  const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7"><font><sz val="10"/><color rgb="FF173928"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF123925"/><name val="Calibri"/></font><font><sz val="8"/><color rgb="FF4C725F"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF123925"/><name val="Calibri"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDFF5E7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4FBF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF218C58"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill></fills><borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC2DFCE"/></left><right style="thin"><color rgb="FFC2DFCE"/></right><top style="thin"><color rgb="FFC2DFCE"/></top><bottom style="thin"><color rgb="FFC2DFCE"/></bottom></border><border><left style="thin"><color rgb="FFDC2626"/></left><right style="thin"><color rgb="FFDC2626"/></right><top style="thin"><color rgb="FFDC2626"/></top><bottom style="thin"><color rgb="FFDC2626"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="5" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf></cellXfs></styleSheet>`;
+  const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="8"><font><sz val="10"/><color rgb="FF173928"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF123925"/><name val="Calibri"/></font><font><sz val="8"/><color rgb="FF4C725F"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF123925"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF92400E"/><name val="Calibri"/></font></fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDFF5E7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4FBF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF218C58"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill></fills><borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC2DFCE"/></left><right style="thin"><color rgb="FFC2DFCE"/></right><top style="thin"><color rgb="FFC2DFCE"/></top><bottom style="thin"><color rgb="FFC2DFCE"/></bottom></border><border><left style="thin"><color rgb="FFDC2626"/></left><right style="thin"><color rgb="FFDC2626"/></right><top style="thin"><color rgb="FFDC2626"/></top><bottom style="thin"><color rgb="FFDC2626"/></bottom></border><border><left style="thin"><color rgb="FFD97706"/></left><right style="thin"><color rgb="FFD97706"/></right><top style="thin"><color rgb="FFD97706"/></top><bottom style="thin"><color rgb="FFD97706"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="5" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="5" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="7" fillId="7" borderId="3" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="7" fillId="7" borderId="3" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf></cellXfs></styleSheet>`;
   const bytes=buildZipStore([
     {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
@@ -1080,15 +1221,15 @@ function buildStyledXlsx(opts){
 }
 function downloadPFExcel(){
   if(!employees.length){alert('No employee data loaded.');return}
-  const c=getConfig(),v=validate(c),entries=pfCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length;
-  buildStyledXlsx({sheetName:'PF Calculation',title:'PF calculation',fileName:'PF_Calculation_'+(c.month||'draft')+'.xlsx',colWidths:[16,24,12,13,13,13,28,28,32,11,10,48],tags:PF_CALC_TAGS,cols:PF_CALC_COLS,entries,totals:pfCalcTotals(errCount),numCols:[2,3,4,5,6,7,8,9,10],globalErrors:v.globalErrors});
+  const c=getConfig(),v=validate(c),entries=pfCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length;
+  buildStyledXlsx({sheetName:'PF Calculation',title:`PF calculation (${c.pfMode==='voluntary'?'Voluntary EPF':'Regular Rule'})`,fileName:'PF_Calculation_'+(c.month||'draft')+'.xlsx',colWidths:[16,24,12,13,13,13,28,28,32,11,10,48],tags:PF_CALC_TAGS,cols:PF_CALC_COLS,entries,totals:pfCalcTotals(errCount,warnCount),numCols:[2,3,4,5,6,7,8,9,10],globalErrors:v.globalErrors});
 }
 function downloadESICExcel(){
   if(!employees.length){alert('No employee data loaded.');return}
-  const c=getConfig(),v=validate(c),entries=esicCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length;
-  buildStyledXlsx({sheetName:'ESIC Calculation',title:'ESIC calculation (PF-only errors ignored)',fileName:'ESIC_Calculation_'+(c.month||'draft')+'.xlsx',colWidths:[18,24,11,20,14,15,15,13,17,48],tags:ESIC_CALC_TAGS,cols:ESIC_CALC_COLS,entries,totals:esicCalcTotals(errCount),numCols:[2,3,5,6,7],globalErrors:v.globalErrors});
+  const c=getConfig(),v=validate(c),entries=esicCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length;
+  buildStyledXlsx({sheetName:'ESIC Calculation',title:`ESIC calculation (${c.esiMode==='voluntary'?'Unrestricted':'Regular Rule'}, PF errors ignored)`,fileName:'ESIC_Calculation_'+(c.month||'draft')+'.xlsx',colWidths:[18,24,11,20,14,15,15,13,17,48],tags:ESIC_CALC_TAGS,cols:ESIC_CALC_COLS,entries,totals:esicCalcTotals(errCount,warnCount),numCols:[2,3,5,6,7],globalErrors:v.globalErrors});
 }
-function pdfAscii(v){return String(v??'').replace(/[^\x20-\x7e]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function pdfAscii(v){return String(v??'').replace(/\u20B9/g,'Rs.').replace(/[^\x20-\x7e]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
 function pdfTextWidth(s,fs){let w=0;for(const ch of s){if(ch>='0'&&ch<='9')w+=0.556;else if(ch===' '||ch===','||ch==='.'||ch==='-')w+=0.278;else if(ch>='A'&&ch<='Z')w+=0.68;else w+=0.52}return w*fs}
 function wrapPdfText(str,maxChars){
   const words=String(str??'').split(/\s+/).filter(Boolean);
@@ -1127,9 +1268,9 @@ function buildSimplePdf(streams){
 }
 function buildTablePdf(opts){
   const {title,month,widths,tags,hdrLines,entries,totals,numCols,wrapChars,nameMaxChars,globalErrors,fileName}=opts;
-  const errCount=entries.filter(e=>e.hasErr).length,statusIdx=widths.length-1;
+  const errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length,statusIdx=widths.length-1;
   const items=entries.map(e=>({...e,lines:wrapPdfText(e.row[statusIdx],wrapChars)}));
-  items.forEach(it=>{it.rh=it.hasErr?Math.max(20,it.lines.length*9.5+8):20});
+  items.forEach(it=>{it.rh=(it.hasErr||it.hasWarn)?Math.max(20,it.lines.length*9.5+8):20});
   const startYPos=globalErrors.length?454:468;
   const pages=[];let curPage=[];let curY=startYPos;
   items.forEach(it=>{
@@ -1144,8 +1285,8 @@ function buildTablePdf(opts){
     const box=(x,y,w,h,fill,stroke='0.78 0.87 0.82')=>{if(fill)cmds.push(`${fill} rg ${x} ${y} ${w} ${h} re f`);cmds.push(`0.5 w ${stroke} RG ${x} ${y} ${w} ${h} re S`)};
     box(26,524,790,42,'0.88 0.96 0.91','0.20 0.56 0.37');
     txt('F2',14,36,547,title);
-    const sub=`Wage Month: ${month||'-'}  |  Employees: ${entries.length}  |  Error Rows: ${errCount}  |  Page ${p+1} of ${totalPages}`;
-    txt(errCount?'F2':'F1',8.5,36,532,sub,errCount?'0.66 0.09 0.09':'0.22 0.40 0.31');
+    const sub=`Wage Month: ${month||'-'}  |  Employees: ${entries.length}  |  Errors: ${errCount}  |  Highlighted: ${warnCount}  |  Page ${p+1} of ${totalPages}`;
+    txt((errCount||warnCount)?'F2':'F1',8.5,36,532,sub,errCount?'0.66 0.09 0.09':warnCount?'0.58 0.25 0.04':'0.22 0.40 0.31');
     txt('F1',8,625,532,'PF & ESIC HRMS - Create by JackRana HR','0.22 0.40 0.31');
     let headY=504;
     if(globalErrors.length){
@@ -1163,24 +1304,25 @@ function buildTablePdf(opts){
       lines.forEach((ln,li)=>txt('F2',6.8,cx+3.5,startY-li*9.5,ln,'1 1 1'));
       cx+=widths[i];
     });
-    const drawRow=(r,lines,ry,rh,isErr,isTot,alt)=>{
+    const drawRow=(r,lines,ry,rh,isErr,isWarn,isTot,alt)=>{
       let rx=26;
-      const fill=isErr?'0.99 0.89 0.89':isTot?'0.88 0.96 0.91':alt?'0.96 0.99 0.97':'1 1 1';
-      const stroke=isErr?'0.84 0.44 0.44':'0.78 0.87 0.82';
+      const fill=isErr?'0.99 0.89 0.89':isWarn?'1.00 0.95 0.80':isTot?'0.88 0.96 0.91':alt?'0.96 0.99 0.97':'1 1 1';
+      const stroke=isErr?'0.84 0.44 0.44':isWarn?'0.85 0.55 0.14':'0.78 0.87 0.82';
       r.forEach((val,i)=>{
         const totErrCell=isTot&&i===statusIdx&&errCount>0;
-        const cFill=totErrCell?'0.99 0.89 0.89':fill;
-        const cStroke=totErrCell?'0.84 0.44 0.44':stroke;
-        const cColor=(isErr||totErrCell)?'0.66 0.09 0.09':String(r[statusIdx]).startsWith('OK')||(isTot&&i===statusIdx)?'0.09 0.36 0.21':'0.09 0.22 0.16';
+        const totWarnCell=isTot&&i===statusIdx&&!errCount&&warnCount>0;
+        const cFill=totErrCell?'0.99 0.89 0.89':totWarnCell?'1.00 0.95 0.80':fill;
+        const cStroke=totErrCell?'0.84 0.44 0.44':totWarnCell?'0.85 0.55 0.14':stroke;
+        const cColor=(isErr||totErrCell)?'0.66 0.09 0.09':(isWarn||totWarnCell)?'0.58 0.25 0.04':String(r[statusIdx]).startsWith('OK')||(isTot&&i===statusIdx)?'0.09 0.36 0.21':'0.09 0.22 0.16';
         box(rx,ry,widths[i],rh,cFill,cStroke);
-        const fs=i===statusIdx&&(isErr||totErrCell)?7.2:7.8,font=(isTot||isErr||totErrCell)?'F2':'F1';
+        const fs=i===statusIdx&&(isErr||isWarn||totErrCell||totWarnCell)?7.2:7.8,font=(isTot||isErr||isWarn||totErrCell||totWarnCell)?'F2':'F1';
         if(i===statusIdx){
           const lns=lines||[String(val??'')];
           lns.forEach((ln,li)=>txt(font,fs,rx+4,(ry+rh-11)-li*9.2,ln,cColor));
         }else{
           let s=String(val??'');
           if(i===1&&s.length>nameMaxChars)s=s.slice(0,nameMaxChars-2)+'..';
-          const tc=isErr?'0.66 0.09 0.09':'0.09 0.22 0.16';
+          const tc=isErr?'0.66 0.09 0.09':isWarn?'0.58 0.25 0.04':'0.09 0.22 0.16';
           if(numCols.includes(i)){
             const tw=pdfTextWidth(s,fs);
             txt(font,fs,Math.max(rx+2.5,rx+widths[i]-3.5-tw),ry+rh/2-2.5,s,tc);
@@ -1192,37 +1334,78 @@ function buildTablePdf(opts){
       });
     };
     let y=hdrY;
-    slice.forEach((it,idx)=>{y-=it.rh;drawRow(it.row,it.lines,y,it.rh,it.hasErr,false,idx%2===1)});
-    if(p===totalPages-1){y-=22;drawRow(totals,[totals[statusIdx]],y,22,false,true,false)}
+    slice.forEach((it,idx)=>{y-=it.rh;drawRow(it.row,it.lines,y,it.rh,it.hasErr,it.hasWarn,false,idx%2===1)});
+    if(p===totalPages-1){y-=22;drawRow(totals,[totals[statusIdx]],y,22,false,false,true,false)}
     streams.push(cmds.join('\n'));
   });
   downloadBlob(fileName,buildSimplePdf(streams),'application/pdf');
 }
 function downloadPFPDF(){
   if(!employees.length){alert('No employee data loaded.');return}
-  const c=getConfig(),v=validate(c),entries=pfCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length;
+  const c=getConfig(),v=validate(c),entries=pfCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length;
   buildTablePdf({
-    title:'PF calculation',month:c.month,fileName:'PF_Calculation_'+(c.month||'draft')+'.pdf',
+    title:`PF calculation (${c.pfMode==='voluntary'?'Voluntary EPF':'Regular Rule'})`,month:c.month,fileName:'PF_Calculation_'+(c.month||'draft')+'.pdf',
     widths:[66,92,45,46,46,46,68,68,74,46,36,157],tags:PF_CALC_TAGS,
     hdrLines:[['UAN','Number'],['Associate','Name'],['Wage','PF'],['EPF','Wages'],['EPS','Wages'],['EDLI','Wages'],['Total EPF','Contribution','Remitted'],['Total EPS','Contribution','Remitted'],['Total EPF-EPS','Contribution','Remitted'],['NCP','Days'],['Refund'],['Status /','Error']],
-    entries,totals:pfCalcTotals(errCount),numCols:[2,3,4,5,6,7,8,9,10],wrapChars:36,nameMaxChars:17,globalErrors:v.globalErrors
+    entries,totals:pfCalcTotals(errCount,warnCount),numCols:[2,3,4,5,6,7,8,9,10],wrapChars:36,nameMaxChars:17,globalErrors:v.globalErrors
   });
 }
 function downloadESICPDF(){
   if(!employees.length){alert('No employee data loaded.');return}
-  const c=getConfig(),v=validate(c),entries=esicCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length;
+  const c=getConfig(),v=validate(c),entries=esicCalcEntries(v),errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length;
   buildTablePdf({
-    title:'ESIC calculation (PF-only errors ignored)',month:c.month,fileName:'ESIC_Calculation_'+(c.month||'draft')+'.pdf',
+    title:`ESIC calculation (${c.esiMode==='voluntary'?'Unrestricted':'Regular Rule'}, PF errors ignored)`,month:c.month,fileName:'ESIC_Calculation_'+(c.month||'draft')+'.pdf',
     widths:[72,104,42,56,48,52,52,46,64,254],tags:ESIC_CALC_TAGS,
     hdrLines:[['IP Number','(10 Digits)'],['IP','Name'],['Paid','Days'],['ESIC','Wages'],['ESIC','Covered'],['ESIC EE','(0.75%)'],['ESIC ER','(3.25%)'],['Reason','Code'],['Last Work','Day'],['Status /','Error']],
-    entries,totals:esicCalcTotals(errCount),numCols:[2,3,5,6,7],wrapChars:58,nameMaxChars:20,globalErrors:v.globalErrors
+    entries,totals:esicCalcTotals(errCount,warnCount),numCols:[2,3,5,6,7],wrapChars:58,nameMaxChars:20,globalErrors:v.globalErrors
   });
 }
-function downloadESIC(){let v=validate(getConfig());if(v.esicErrors.length){alert('Correct ESIC validation errors first.');return}if(!window.XLSX){alert('Excel library did not load.');return}let rows=[ESIC_HEADERS,...calculated.filter(x=>x.esic&&x.esiCovered).map(x=>[x.esic,x.name.replace(/[^A-Za-z ]/g,' ').replace(/\s+/g,' ').trim(),x.paid,x.esiW,x.paid===0?x.reason:0,x.paid===0&&NEED_DATE.includes(x.reason)?x.lwd.replace(/-/g,'/'):''])];let wb=XLSX.utils.book_new();let ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:28},{wch:25},{wch:18},{wch:60},{wch:25}];XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,'ESIC_Monthly_Upload_'+getConfig().month+'.xlsx')}
-function downloadReport(){if(!window.XLSX){alert('Excel library did not load.');return}let H=['Employee ID','ESIC IP','UAN','Employee Name','DOJ','Paid Days','OT Hours','NCP Days (calculated)','PF Refunds (default 0)','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI contribution estimate','Employee PF','Employer EPS','Employer EPF','ESIC Covered','ESIC Wages','ESIC Employee','ESIC Employer'];let data=calculated.map(x=>[x.id,x.esic,x.uan,x.name,x.doj,x.paid,x.ot,x.ncp,x.refund,x.base,x.ot,x.gross,x.epf,x.eps,x.edli,x.edliContribution,x.ee,x.epsShare,x.er,x.esiCovered?'Yes':'No',x.esiW,x.esiEE,x.esiER]);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H,...data]),'Calculation Report');XLSX.writeFile(wb,'PF_ESIC_Calculation_Report_'+getConfig().month+'.xlsx')}
+function downloadESIC(){
+  if(!employees.length){alert('No employee data loaded.');return}
+  const c=getConfig(),v=validate(c),entries=esicUploadEntries(v);
+  if(!entries.length){alert('No ESIC covered or error rows available to export.');return}
+  const fileName='ESIC_Monthly_Upload_'+(c.month||'draft')+'.xlsx';
+  const hasHighlights=entries.some(e=>e.hasErr||e.hasWarn);
+  if(!hasHighlights&&window.XLSX){
+    let rows=[ESIC_HEADERS,...entries.map(e=>e.row)];
+    let wb=XLSX.utils.book_new();
+    let ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:18},{wch:28},{wch:25},{wch:18},{wch:60},{wch:25}];
+    XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+    XLSX.writeFile(wb,fileName);
+    return;
+  }
+  buildStyledXlsx({
+    sheetName:'Sheet1',
+    fileName,
+    colWidths:[18,28,25,18,60,25],
+    cols:ESIC_HEADERS,
+    headerHeight:42,
+    entries,
+    numCols:[2,3,4],
+    hasStatusCol:false,
+    globalErrors:[]
+  });
+}
+function downloadReport(){
+  if(!employees.length){alert('No employee data loaded.');return}
+  const c=getConfig(),v=validate(c),entries=reportEntries(v),errCount=entries.filter(e=>e.hasErr).length,warnCount=entries.filter(e=>e.hasWarn).length;
+  const cols=['Employee ID','ESIC IP','UAN','Employee Name','DOJ','Paid Days','OT Hours','NCP Days (calculated)','PF Refunds (default 0)','Base Wages','OT Amount','Gross Wages','EPF Wages','EPS Wages','EDLI Wages','EDLI contribution estimate','Employee PF','Employer EPS','Employer EPF','ESIC Covered','ESIC Wages','ESIC Employee','ESIC Employer','Status / Error'];
+  buildStyledXlsx({
+    sheetName:'Calculation Report',
+    title:`PF & ESIC full calculation report (PF: ${c.pfMode==='voluntary'?'Voluntary EPF':'Regular'} · ESIC: ${c.esiMode==='voluntary'?'Unrestricted':'Regular'})`,
+    fileName:'PF_ESIC_Calculation_Report_'+(c.month||'draft')+'.xlsx',
+    colWidths:[14,15,15,24,13,11,11,14,13,13,13,13,13,13,13,16,13,13,13,13,13,14,14,48],
+    cols,
+    entries,
+    totals:reportTotals(errCount,warnCount),
+    numCols:[5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22],
+    globalErrors:v.globalErrors
+  });
+}
 function clearData(){employees=[];calculated=[];$('uploadFile').value='';$('review').classList.add('hidden');setStatus('Data cleared from this page.','info')}
-document.querySelectorAll('#workspace input').forEach(el=>{if(el.id!=='uploadFile')el.addEventListener('change',()=>{if(employees.length)render()})});
-(function init(){let d=new Date();d.setMonth(d.getMonth()-1);$('wageMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderSenseiMessages(true)})();
+document.querySelectorAll('#workspace input, #workspace select').forEach(el=>{if(el.id!=='uploadFile')el.addEventListener('change',()=>{if(employees.length)render();else syncModeUI()})});
+(function init(){let d=new Date();d.setMonth(d.getMonth()-1);$('wageMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');syncModeUI();renderSenseiMessages(true)})();
 </script>
 
 <script>
